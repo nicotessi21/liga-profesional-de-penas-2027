@@ -29,7 +29,7 @@ async function getFeed(query: string) {
   const response = await fetch(url, { next: { revalidate: 300 }, headers: { "User-Agent": "LPDP27-News/1.0" } });
   if (!response.ok) throw new Error("RSS no disponible");
   const xml = await response.text();
-  return [...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)].map(([ , item ]) => {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].map(([ , item ]) => {
     const title = tag(item, "title");
     const link = tag(item, "link");
     const source = tag(item, "source");
