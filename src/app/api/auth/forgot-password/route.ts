@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dniHash, normalizeDni } from "@/lib/dni-identity";
 import { sendLpdpEmail } from "@/lib/email";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const allowed = await consumeAuthRateLimit(request, "forgot-password", 3, 60 * 60, dniHash(dni));
+    if (!allowed) {
+      return NextResponse.json({ message: "Se alcanzó el límite de solicitudes. Esperá un rato y volvé a intentar." }, { status: 429 });
+    }
     const admin = createAdminClient();
     const { data: profile } = await admin.from("profiles")
       .select("id,recovery_email,recovery_email_verified_at,blocked_at")
