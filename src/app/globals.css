@@ -103,3 +103,45 @@
 .news-dots button:hover{background:var(--gold-pale);opacity:1}
 .news-dots button.active{width:23px;border-radius:8px;background:var(--gold);opacity:1}
 @media(max-width:760px){.news-featured{min-height:130px;grid-template-columns:39px 1fr;padding:17px 14px;gap:10px}.news-featured .news-number{font-size:27px}.news-featured .news-copy h3{font-size:22px;margin:9px 0 12px}.news-dots{gap:8px;padding-top:13px}}
+
+
+/* Acceso de participantes */
+.access-page{min-height:100vh;padding:0 clamp(18px,5vw,72px);background:radial-gradient(ellipse at 22% 15%,#18364b 0,transparent 35%),radial-gradient(ellipse at 90% 90%,#142b3c 0,transparent 32%),var(--bg)}
+.access-topline{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);color:#8195a4;font-size:8px;font-weight:800;letter-spacing:1.4px}
+.access-back{display:flex;align-items:center;gap:9px;color:var(--gold-pale);text-decoration:none}
+.access-layout{width:min(1040px,100%);min-height:calc(100vh - 145px);margin:auto;display:grid;grid-template-columns:1fr minmax(390px,470px);align-items:center;gap:clamp(35px,7vw,100px);padding:45px 0}
+.access-brand-panel{display:flex;flex-direction:column;align-items:flex-start}
+.access-brand-panel>img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 12px 24px #0008);margin-bottom:25px}
+.access-kicker,.access-eyebrow{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:8px;font-weight:800;letter-spacing:1.8px}
+.access-brand-panel h1{font-family:'Barlow Condensed';font-size:clamp(65px,8vw,100px);line-height:.8;letter-spacing:-1px;margin:19px 0;font-weight:900}
+.access-brand-panel h1 em{font-style:normal;color:var(--gold)}
+.access-brand-panel p{max-width:390px;color:#a7b6c0;font-size:12px;line-height:1.9}
+.access-brand-foot{display:flex;align-items:center;gap:9px;margin-top:25px;padding-top:16px;border-top:1px solid var(--line);color:#8499a8;font-size:7px;font-weight:800;letter-spacing:1.3px}
+.access-brand-foot svg{color:var(--gold)}
+.access-card{background:linear-gradient(145deg,#10283a,#0a1c2a);border:1px solid #385166;padding:clamp(22px,4vw,36px);box-shadow:0 22px 70px #0005}
+.access-card-heading h2{font-family:'Barlow Condensed';font-size:37px;line-height:1;margin:13px 0 8px;font-weight:900}
+.access-card-heading p{color:#9babb6;font-size:10px;line-height:1.7;margin:0 0 20px}
+.access-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:20px}
+.access-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#8094a3;padding:12px 4px;font-size:8px;font-weight:800;letter-spacing:1.2px}
+.access-tabs button.selected{color:var(--gold-pale);border-bottom-color:var(--gold)}
+.registration-notice{display:flex;align-items:flex-start;gap:11px;padding:12px;margin-bottom:18px;background:#332b19;border:1px solid #6f5722;color:#e8d7a2;font-size:9px;line-height:1.6}
+.registration-notice svg{flex-shrink:0;margin-top:2px}.registration-notice b{display:block;font-size:8px;letter-spacing:1px;margin-bottom:3px}
+.access-form{display:grid;gap:14px}
+.access-form label{display:grid;gap:7px;color:#91a4b1;font-size:7px;font-weight:800;letter-spacing:1.2px}
+.access-form input:not([type=color]){width:100%;height:43px;padding:0 12px;background:#071a28;border:1px solid #30495c;color:var(--text);outline:none;font:500 11px 'DM Sans';letter-spacing:0}
+.access-form input:focus{border-color:var(--gold)}
+.access-form input::placeholder{color:#647b8b}
+.access-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.password-wrap{position:relative;display:block}.password-wrap input{padding-right:44px!important}.password-wrap button{position:absolute;right:0;top:0;width:42px;height:43px;display:grid;place-items:center;border:0;background:none;color:#91a4b1}
+.access-color-row{display:grid;grid-template-columns:1fr 1fr 60px;gap:12px;align-items:end}
+.access-color-row input[type=color]{width:100%;height:39px;border:1px solid #30495c;background:#071a28;padding:4px}
+.access-crest-preview{width:54px;height:61px;display:grid;place-items:center;clip-path:polygon(5% 0,95% 0,100% 73%,50% 100%,0 73%);border:3px solid;font-family:'Barlow Condensed';font-size:17px;font-weight:900;box-shadow:0 5px 14px #0005}
+.access-crest-preview span{filter:drop-shadow(0 1px 2px #0008)}
+.access-submit{height:47px;margin-top:4px;background:var(--gold);border:1px solid #f0c54d;color:#17202a;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.access-submit:hover:not(:disabled){background:#f0c54d}.access-submit:disabled{cursor:not-allowed;opacity:.55}
+.access-message{padding:10px 12px;border:1px solid #8e4545;background:#3a2024;color:#ffd4d1;font-size:9px;line-height:1.5}
+.access-security{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;color:#718899;font-size:7px;letter-spacing:.8px;font-weight:800}
+.access-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line);color:#8499a8;font-size:8px}.access-foot button{border:0;background:none;color:var(--gold-pale);font-size:8px;font-weight:800;text-decoration:underline}
+.access-footer{min-height:55px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:#718899;font-size:7px;font-weight:800;letter-spacing:1px}.access-footer span{color:var(--gold)}
+@media(max-width:800px){.access-layout{grid-template-columns:1fr;max-width:480px;gap:28px;padding:30px 0}.access-brand-panel{align-items:center;text-align:center}.access-brand-panel>img{width:100px;height:100px;margin-bottom:13px}.access-brand-panel h1{font-size:59px;margin:13px 0}.access-brand-panel p{font-size:10px;margin:0}.access-brand-foot{margin-top:15px}.access-card{padding:23px}.access-footer{font-size:6px}}
+@media(max-width:430px){.access-page{padding:0 14px}.access-topline{height:58px;font-size:6px}.access-layout{padding:22px 0}.access-brand-panel>img{width:80px;height:80px}.access-brand-panel h1{font-size:51px}.access-card-heading h2{font-size:32px}.access-form-grid{grid-template-columns:1fr;gap:14px}.access-color-row{grid-template-columns:1fr 1fr 54px}}
