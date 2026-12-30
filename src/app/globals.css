@@ -43,3 +43,30 @@
 @media(max-width:1050px){.history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.folklore-section{padding:27px 0}.folklore-feature{padding:18px}.history-grid{grid-template-columns:1fr 1fr}.history-card{padding:12px;min-height:160px}.history-card h3{font-size:18px}.history-heading small{font-size:6px}}
 @media(max-width:390px){.history-grid{grid-template-columns:1fr}.history-card{min-height:auto}}
+
+
+/* Identidad principal y tabla destacada */
+.main-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px 0 22px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at center,#18364b 0,transparent 68%)}
+.main-brand img{width:clamp(150px,19vw,225px);height:auto;max-height:205px;object-fit:contain;filter:drop-shadow(0 12px 20px #0008)}
+.main-brand span{margin-top:8px;color:var(--gold-pale);font-family:'Barlow Condensed';font-size:17px;font-weight:800;letter-spacing:2.4px}
+.main-brand small{margin-top:4px;color:#8297a6;font-size:8px;font-weight:800;letter-spacing:2px}
+.standings-section{padding-top:32px}
+.section-heading h2{font-size:clamp(46px,4vw,54px)}
+.table-head,.table-row{grid-template-columns:72px minmax(240px,1fr) 110px 75px 185px}
+.table-head{height:43px}
+.table-row{min-height:70px}
+.team-crest{width:34px;height:39px;font-size:11px}
+.team b{font-size:11px}
+.points{font-size:27px}
+@media(max-width:1050px){.table-head,.table-row{grid-template-columns:54px minmax(190px,1fr) 82px 58px 145px}}
+@media(max-width:760px){
+ .main-brand{padding:18px 0 16px}
+ .main-brand img{width:155px;max-height:150px}
+ .main-brand span{font-size:14px;letter-spacing:1.7px}
+ .standings-section{padding-top:28px}
+ .section-heading h2{font-size:36px}
+ .table-head,.table-row{grid-template-columns:33px minmax(130px,1fr) 49px 35px 90px;min-height:65px;padding:0 9px}
+ .table-head{height:38px;min-height:38px}
+ .team-crest{width:27px;height:31px}
+}
+@media(max-width:390px){.main-brand img{width:135px;max-height:130px}}
