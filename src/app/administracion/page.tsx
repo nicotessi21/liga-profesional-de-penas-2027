@@ -2,31 +2,93 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, ShieldCheck, Users, UserRound, RefreshCw, Shield, AlertCircle } from "lucide-react";
+import { ArrowLeft, CalendarDays, ShieldCheck, Users, UserRound, RefreshCw, Shield, AlertCircle, UserPlus, UserMinus } from "lucide-react";
 
 type Overview = {
   counts: { participants: number; teams: number; admins: number; events: number | null };
   teams: { id: string; name: string; nickname: string | null; division: string; status: string; firstName: string | null; lastName: string | null }[];
   admins: { firstName: string | null; lastName: string | null; role: string }[];
 };
+type Participant = {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  teamName: string;
+  nickname: string | null;
+  role: string;
+  blocked: boolean;
+};
 
 export default function AdministrationPage() {
   const [data, setData] = useState<Overview | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [rolesLoading, setRolesLoading] = useState(false);
+  const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
+  const [roleError, setRoleError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function loadRoles() {
+    setRolesLoading(true);
+    setRoleError("");
+    try {
+      const response = await fetch("/api/admin/roles", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo cargar la lista.");
+      setParticipants(result.participants ?? []);
+    } catch (err) {
+      setRoleError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
+    } finally {
+      setRolesLoading(false);
+    }
+  }
 
   async function load() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/overview", { cache: "no-store" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "No se pudo cargar el panel.");
+      const [overviewResponse, meResponse] = await Promise.all([
+        fetch("/api/admin/overview", { cache: "no-store" }),
+        fetch("/api/auth/me", { cache: "no-store" }),
+      ]);
+      const result = await overviewResponse.json();
+      const me = await meResponse.json();
+      if (!overviewResponse.ok) throw new Error(result.error || "No se pudo cargar el panel.");
       setData(result);
+      const superAdmin = me?.role === "super_admin";
+      setIsSuperAdmin(superAdmin);
+      if (superAdmin) await loadRoles();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function changeRole(profileId: string, action: "assign" | "revoke") {
+    const participant = participants.find((item) => item.id === profileId);
+    const name = [participant?.firstName, participant?.lastName].filter(Boolean).join(" ") || participant?.teamName || "este participante";
+    const confirmed = window.confirm(action === "assign" ? `¿Designar a ${name} como administrador?` : `¿Quitarle el rol de administrador a ${name}?`);
+    if (!confirmed) return;
+    setBusyId(profileId);
+    setRoleError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/roles", {
+        method: action === "assign" ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo actualizar el rol.");
+      setNotice(action === "assign" ? "Administrador designado correctamente." : "Rol de administrador revocado correctamente.");
+      await Promise.all([loadRoles(), load()]);
+    } catch (err) {
+      setRoleError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
+    } finally {
+      setBusyId("");
     }
   }
 
@@ -77,7 +139,29 @@ export default function AdministrationPage() {
           {loading ? <div className="admin-empty">CARGANDO ADMINISTRADORES...</div> : data?.admins.length ? (
             <div className="admin-admin-list">{data.admins.map((admin, index) => <div key={index}><ShieldCheck size={18}/><b>{[admin.firstName, admin.lastName].filter(Boolean).join(" ") || "Administrador"}</b><span>{admin.role === "super_admin" ? "SUPERADMINISTRADOR" : "ADMINISTRADOR"}</span></div>)}</div>
           ) : <div className="admin-empty">NO HAY ADMINISTRADORES DESIGNADOS.</div>}
-          <p className="admin-note">La asignación y revocación de administradores se habilitará en la siguiente etapa, con permisos exclusivos del superadministrador.</p>
+          {isSuperAdmin ? (
+            <div className="admin-role-manager">
+              <div className="admin-role-heading"><div><span>SOLO SUPERADMINISTRADOR</span><h3>DESIGNAR AUTORIDADES</h3></div><button className="admin-refresh" onClick={() => void loadRoles()} disabled={rolesLoading}><RefreshCw size={14}/> ACTUALIZAR LISTA</button></div>
+              <p className="admin-note">Podés designar o revocar administradores comunes. Los superadministradores no se pueden modificar desde esta pantalla.</p>
+              {notice ? <div className="admin-role-success">{notice}</div> : null}
+              {roleError ? <div className="admin-error"><AlertCircle size={17}/><span>{roleError}</span></div> : null}
+              {rolesLoading ? <div className="admin-empty">CARGANDO PARTICIPANTES...</div> : participants.length ? (
+                <div className="admin-table-wrap"><table className="admin-table admin-role-table">
+                  <thead><tr><th>PARTICIPANTE</th><th>PEÑA</th><th>ROL</th><th>ACCIÓN</th></tr></thead>
+                  <tbody>{participants.map((person) => <tr key={person.id}>
+                    <td><b>{[person.firstName, person.lastName].filter(Boolean).join(" ") || "Sin nombre"}</b>{person.blocked ? <small>CUENTA BLOQUEADA</small> : null}</td>
+                    <td>{person.teamName}{person.nickname ? <small>{person.nickname}</small> : null}</td>
+                    <td>{person.role === "super_admin" ? "SUPERADMIN" : person.role === "admin" ? "ADMINISTRADOR" : "PARTICIPANTE"}</td>
+                    <td>{person.role === "super_admin" ? <span className="admin-status">PROTEGIDO</span> : person.role === "admin" ? (
+                      <button className="admin-role-action revoke" disabled={busyId === person.id} onClick={() => void changeRole(person.id, "revoke")}><UserMinus size={14}/>{busyId === person.id ? "PROCESANDO" : "REVOCAR"}</button>
+                    ) : (
+                      <button className="admin-role-action" disabled={busyId === person.id || person.blocked} onClick={() => void changeRole(person.id, "assign")}><UserPlus size={14}/>{busyId === person.id ? "PROCESANDO" : "DESIGNAR"}</button>
+                    )}</td>
+                  </tr>)}</tbody>
+                </table></div>
+              ) : <div className="admin-empty">TODAVÍA NO HAY PARTICIPANTES.</div>}
+            </div>
+          ) : <p className="admin-note">La gestión de roles está reservada al superadministrador.</p>}
         </section>
       </div>
     </main>
