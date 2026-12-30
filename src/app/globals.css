@@ -70,3 +70,24 @@
  .team-crest{width:27px;height:31px}
 }
 @media(max-width:390px){.main-brand img{width:135px;max-height:130px}}
+
+
+/* Noticias deportivas y modo de revisión */
+.preview-banner{display:flex;align-items:center;justify-content:center;gap:8px;min-height:32px;background:#102a3d;border-bottom:1px solid #315069;color:#91a5b3;font-size:7px;font-weight:800;letter-spacing:1.25px;text-align:center;padding:7px 12px}
+.preview-banner span{color:var(--gold-pale)}
+.news-section{padding:36px 0 42px;border-top:1px solid var(--line)}
+.news-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;margin-bottom:10px;background:#0c2030;border:1px solid var(--line);color:#91a5b3;font-size:7px;letter-spacing:1.2px;font-weight:800}
+.news-toolbar>span{display:flex;align-items:center;gap:8px}
+.news-toolbar i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px #61b88d88}
+.news-toolbar small{font-size:7px;color:#718899}
+.news-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.news-card{display:grid;grid-template-columns:43px 1fr;gap:12px;min-height:125px;padding:16px;background:#0c2030;border:1px solid var(--line);text-decoration:none;color:var(--text);transition:border-color .2s,background .2s}
+.news-card:hover{border-color:#8c6b1d;background:#10283a}
+.news-number{font-family:'Barlow Condensed';font-size:25px;font-weight:800;color:#6f8493}
+.news-copy{min-width:0}
+.news-source{display:block;color:var(--gold);font-size:7px;font-weight:800;letter-spacing:1px;line-height:1.5}
+.news-copy h3{font-family:'Barlow Condensed';font-size:20px;line-height:1.12;margin:8px 0 11px;font-weight:700}
+.news-read{display:flex;align-items:center;gap:5px;color:#9fb0bb;font-size:7px;font-weight:800;letter-spacing:1px}
+.news-disclaimer{margin:12px 0 0;color:#718899;font-size:8px;line-height:1.6}
+.news-state{padding:30px 18px;text-align:center;border:1px dashed #40596c;background:#0c2030;color:#a8b7c1;font-size:8px;letter-spacing:1.2px}
+@media(max-width:760px){.preview-banner{font-size:6px;letter-spacing:.7px;flex-wrap:wrap;gap:4px}.news-section{padding:28px 0}.news-grid{grid-template-columns:1fr}.news-card{min-height:110px;padding:13px}.news-copy h3{font-size:19px}.news-toolbar{gap:8px}.news-toolbar small{font-size:6px;text-align:right}}
