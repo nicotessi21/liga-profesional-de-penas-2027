@@ -73,6 +73,24 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const admin = access.admin!;
     const userId = access.userId!;
+    if (body?.action === "close_tournament") {
+      const tournamentYear = Number(body.tournamentYear);
+      const tournamentName = typeof body.tournamentName === "string" ? body.tournamentName.toUpperCase() : "";
+      if (!Number.isInteger(tournamentYear) || !["APERTURA", "CLAUSURA"].includes(tournamentName)) {
+        return NextResponse.json({ error: "Torneo inválido." }, { status: 400 });
+      }
+      const { data: closure, error: closureError } = await admin.rpc("lpdp_close_tournament", {
+        p_tournament_year: tournamentYear,
+        p_tournament_name: tournamentName,
+        p_actor_id: userId,
+      });
+      if (closureError) {
+        console.error("Tournament closure:", closureError);
+        return NextResponse.json({ error: closureError.message || "No se pudo cerrar el torneo." }, { status: 409 });
+      }
+      return NextResponse.json({ closure });
+    }
+
     if (body?.action === "update_event" || body?.action === "cancel_event") {
       const eventId = typeof body.eventId === "string" ? body.eventId : "";
       if (!/^[0-9a-f-]{36}$/i.test(eventId)) return NextResponse.json({ error: "Juntada inválida." }, { status: 400 });
