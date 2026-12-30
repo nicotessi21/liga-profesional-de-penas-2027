@@ -1,23 +1,28 @@
 import "server-only";
+import nodemailer from "nodemailer";
 
 export async function sendLpdpEmail(to: string, subject: string, html: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.LPDP_FROM_EMAIL;
-  if (!apiKey || !from) {
-    throw new Error("Falta configurar RESEND_API_KEY y LPDP_FROM_EMAIL.");
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+
+  if (!gmailUser || !gmailAppPassword) {
+    throw new Error("Falta configurar GMAIL_USER y GMAIL_APP_PASSWORD.");
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user: gmailUser,
+      pass: gmailAppPassword.replace(/\\s/g, ""),
     },
-    body: JSON.stringify({ from, to: [to], subject, html }),
-    cache: "no-store",
   });
 
-  if (!response.ok) {
-    throw new Error("El proveedor de correo no pudo enviar el mensaje.");
-  }
+  await transporter.sendMail({
+    from: { name: "Liga Profesional de Peñas", address: gmailUser },
+    to,
+    subject,
+    html,
+  });
 }
