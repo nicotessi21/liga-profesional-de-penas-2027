@@ -31,28 +31,51 @@ function validColor(value: unknown, fallback: string) {
     : fallback;
 }
 
+type ShieldShape = "classic" | "round" | "diamond" | "square" | "oval" | "hexagon" | "triangle" | "pennant";
+type ShieldStyle = "split" | "diagonal" | "solid" | "vertical-stripes" | "horizontal-band" | "horizontal-stripes" | "chevron" | "cross" | "quarters" | "center-band";
+type ShieldSymbol = "flame" | "star" | "grill" | "ball" | "crown" | "trophy" | "laurel" | "lightning" | "skull" | "fist" | "eagle" | "monogram";
+
 function makeShieldDataUrl(
-  shape: "classic" | "round" | "diamond",
-  style: "split" | "diagonal" | "solid",
-  symbol: "flame" | "star" | "grill" | "ball" | "crown",
+  shape: ShieldShape,
+  style: ShieldStyle,
+  symbol: ShieldSymbol,
   primary: string,
   secondary: string,
   initials: string
 ) {
-  const clip = shape === "round"
-    ? '<circle cx="128" cy="128" r="116"/>'
-    : shape === "diamond"
-      ? '<polygon points="128,8 248,128 128,248 8,128"/>'
-      : '<path d="M28 16 H228 V166 L128 244 L28 166 Z"/>';
-  const background = style === "solid"
-    ? `<rect width="256" height="256" fill="${primary}"/>`
-    : style === "diagonal"
-      ? `<path d="M0 0 H256 V256 H0 Z" fill="${primary}"/><path d="M256 0 V256 H0 Z" fill="${secondary}"/>`
-      : `<rect width="128" height="256" fill="${primary}"/><rect x="128" width="128" height="256" fill="${secondary}"/>`;
-  const symbols = { flame: "🔥", star: "★", grill: "♨", ball: "⚽", crown: "♛" };
-  const symbolText = symbols[symbol];
+  const shapePaths: Record<ShieldShape, string> = {
+    classic: '<path d="M28 16 H228 V166 L128 244 L28 166 Z"/>',
+    round: '<circle cx="128" cy="128" r="116"/>',
+    diamond: '<polygon points="128,8 248,128 128,248 8,128"/>',
+    square: '<rect x="12" y="12" width="232" height="232" rx="10"/>',
+    oval: '<ellipse cx="128" cy="128" rx="116" ry="116"/>',
+    hexagon: '<polygon points="64,8 192,8 248,128 192,248 64,248 8,128"/>',
+    triangle: '<polygon points="128,8 248,244 8,244"/>',
+    pennant: '<path d="M20 12 H236 V166 L128 244 L20 166 Z"/>',
+  };
+  const background: Record<ShieldStyle, string> = {
+    solid: `<rect width="256" height="256" fill="${primary}"/>`,
+    split: `<rect width="128" height="256" fill="${primary}"/><rect x="128" width="128" height="256" fill="${secondary}"/>`,
+    diagonal: `<path d="M0 0 H256 V256 H0 Z" fill="${primary}"/><path d="M256 0 V256 H0 Z" fill="${secondary}"/>`,
+    "vertical-stripes": `<rect width="256" height="256" fill="${primary}"/><path d="M64 0 V256 M128 0 V256 M192 0 V256" stroke="${secondary}" stroke-width="32"/>`,
+    "horizontal-band": `<rect width="256" height="256" fill="${primary}"/><rect y="91" width="256" height="74" fill="${secondary}"/>`,
+    "horizontal-stripes": `<rect width="256" height="256" fill="${primary}"/><path d="M0 64 H256 M0 128 H256 M0 192 H256" stroke="${secondary}" stroke-width="32"/>`,
+    "center-band": `<rect width="256" height="256" fill="${primary}"/><rect x="91" width="74" height="256" fill="${secondary}"/>`,
+    chevron: `<rect width="256" height="256" fill="${primary}"/><path d="M0 45 L128 160 L256 45 V125 L128 240 L0 125 Z" fill="${secondary}"/>`,
+    cross: `<rect width="256" height="256" fill="${primary}"/><rect x="94" width="68" height="256" fill="${secondary}"/><rect y="94" width="256" height="68" fill="${secondary}"/>`,
+    quarters: `<rect width="128" height="128" fill="${primary}"/><rect x="128" width="128" height="128" fill="${secondary}"/><rect y="128" width="128" height="128" fill="${secondary}"/><rect x="128" y="128" width="128" height="128" fill="${primary}"/>`,
+  };
+  const glyphs: Record<Exclude<ShieldSymbol, "monogram">, string> = {
+    flame: "♨", star: "★", grill: "♨", ball: "⚽", crown: "♛",
+    trophy: "🏆", laurel: "❧", lightning: "⚡", skull: "☠",
+    fist: "✊", eagle: "♜",
+  };
   const safeInitials = initials.replace(/[^A-Z0-9]/g, "").slice(0, 3) || "LP";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="shield">${clip}</clipPath></defs><g clip-path="url(#shield)">${background}</g><path d="${shape === "round" ? "M128 12 A116 116 0 1 1 127.9 12" : shape === "diamond" ? "M128 8 L248 128 L128 248 L8 128 Z" : "M28 16 H228 V166 L128 244 L28 166 Z"}" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/><text x="128" y="133" text-anchor="middle" font-size="76" font-family="Arial,sans-serif" font-weight="700" fill="#FFFFFF" stroke="#111827" stroke-width="2" paint-order="stroke">${symbolText}</text><text x="128" y="190" text-anchor="middle" font-size="30" font-family="Arial,sans-serif" font-weight="900" letter-spacing="2" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" paint-order="stroke">${safeInitials}</text></svg>`;
+  const emblem = symbol === "monogram"
+    ? `<text x="128" y="150" text-anchor="middle" font-size="70" font-family="Arial,sans-serif" font-weight="900" letter-spacing="2" fill="#FFFFFF" stroke="#111827" stroke-width="2" paint-order="stroke">${safeInitials}</text>`
+    : `<text x="128" y="145" text-anchor="middle" font-size="82" font-family="Arial,sans-serif" font-weight="700" fill="#FFFFFF" stroke="#111827" stroke-width="2" paint-order="stroke">${glyphs[symbol]}</text><text x="128" y="198" text-anchor="middle" font-size="26" font-family="Arial,sans-serif" font-weight="900" letter-spacing="2" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" paint-order="stroke">${safeInitials}</text>`;
+  const path = shapePaths[shape];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="crest">${path}</clipPath></defs><g clip-path="url(#crest)">${background[style]}</g><g>${path.replace(/\/>/g, ' fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>')}${emblem}</g></svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -81,9 +104,12 @@ export async function POST(request: Request) {
   const motto = cleanText(body.motto, 160);
   const primaryColor = validColor(body.primaryColor, "#E63946");
   const secondaryColor = validColor(body.secondaryColor, "#14213D");
-  const shieldShape = body.shieldShape === "round" || body.shieldShape === "diamond" ? body.shieldShape : "classic";
-  const shieldStyle = body.shieldStyle === "diagonal" || body.shieldStyle === "solid" ? body.shieldStyle : "split";
-  const shieldSymbol = body.shieldSymbol === "star" || body.shieldSymbol === "grill" || body.shieldSymbol === "ball" || body.shieldSymbol === "crown" ? body.shieldSymbol : "flame";
+  const allowedShapes: ShieldShape[] = ["classic", "round", "diamond", "square", "oval", "hexagon", "triangle", "pennant"];
+  const allowedStyles: ShieldStyle[] = ["split", "diagonal", "solid", "vertical-stripes", "horizontal-band", "horizontal-stripes", "chevron", "cross", "quarters", "center-band"];
+  const allowedSymbols: ShieldSymbol[] = ["flame", "star", "grill", "ball", "crown", "trophy", "laurel", "lightning", "skull", "fist", "eagle", "monogram"];
+  const shieldShape = allowedShapes.includes(body.shieldShape as ShieldShape) ? body.shieldShape as ShieldShape : "classic";
+  const shieldStyle = allowedStyles.includes(body.shieldStyle as ShieldStyle) ? body.shieldStyle as ShieldStyle : "vertical-stripes";
+  const shieldSymbol = allowedSymbols.includes(body.shieldSymbol as ShieldSymbol) ? body.shieldSymbol as ShieldSymbol : "flame";
 
   if (!dni || !firstName || !lastName || !teamName) {
     return NextResponse.json(
