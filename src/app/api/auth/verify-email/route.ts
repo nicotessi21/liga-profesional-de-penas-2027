@@ -29,13 +29,14 @@ export async function POST(request: Request) {
     }
 
     const now = new Date().toISOString();
+    const { data: consumed, error: consumeError } = await admin.from("account_email_tokens")
+      .update({ consumed_at: now }).eq("id", record.id).is("consumed_at", null).select("id").maybeSingle();
+    if (consumeError) throw consumeError;
+    if (!consumed) return NextResponse.json({ error: "El enlace ya fue utilizado o venció." }, { status: 400 });
+
     const { error: profileError } = await admin.from("profiles")
       .update({ recovery_email_verified_at: now }).eq("id", record.profile_id);
     if (profileError) throw profileError;
-
-    const { data: consumed, error: consumeError } = await admin.from("account_email_tokens")
-      .update({ consumed_at: now }).eq("id", record.id).is("consumed_at", null).select("id").maybeSingle();
-    if (consumeError || !consumed) return NextResponse.json({ error: "El enlace ya fue utilizado o venció." }, { status: 400 });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "No se pudo verificar el correo. Intentá nuevamente." }, { status: 500 });
