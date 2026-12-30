@@ -121,7 +121,11 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  if (recoveryEmail !== process.env.LPDP_REGISTRATION_TEST_EMAIL?.trim().toLowerCase()) {\n    return NextResponse.json({ error: "Por ahora el registro está limitado a la cuenta de prueba autorizada." }, { status: 403 });\n  }\n\n  if (password.length < 10 || password.length > 72 || password !== confirmPassword) {
+  if (recoveryEmail !== process.env.LPDP_REGISTRATION_TEST_EMAIL?.trim().toLowerCase()) {
+    return NextResponse.json({ error: "Por ahora el registro está limitado a la cuenta de prueba autorizada." }, { status: 403 });
+  }
+
+  if (password.length < 10 || password.length > 72 || password !== confirmPassword) {
     return NextResponse.json(
       { error: "Verificá que las contraseñas coincidan y tengan entre 10 y 72 caracteres." },
       { status: 400 }
