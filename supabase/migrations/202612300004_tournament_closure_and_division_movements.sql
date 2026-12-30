@@ -51,6 +51,8 @@ declare
   v_primera_count integer;
   v_segunda_count integer;
   v_movement_count integer;
+  v_promoted jsonb;
+  v_relegated jsonb;
 begin
   if p_tournament_year < 2027 or p_tournament_year > 2100 then
     raise exception 'Año de torneo inválido.';
@@ -142,13 +144,29 @@ begin
   where m.closure_id = v_closure_id
     and m.team_id = t.id;
 
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'teamName', team_name, 'position', final_position, 'points', final_points
+  ) order by final_position), '[]'::jsonb)
+  into v_promoted
+  from public.lpdp_division_movements
+  where closure_id = v_closure_id and to_division = 'Primera';
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'teamName', team_name, 'position', final_position, 'points', final_points
+  ) order by final_position), '[]'::jsonb)
+  into v_relegated
+  from public.lpdp_division_movements
+  where closure_id = v_closure_id and to_division = 'Segunda';
+
   return jsonb_build_object(
     'closureId', v_closure_id,
     'tournamentYear', p_tournament_year,
     'tournamentName', v_name,
     'promotions', 3,
     'relegations', 3,
-    'movements', v_movement_count
+    'movements', v_movement_count,
+    'promotedTeams', v_promoted,
+    'relegatedTeams', v_relegated
   );
 end;
 $$;
