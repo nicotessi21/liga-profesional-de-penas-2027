@@ -30,7 +30,7 @@ export async function GET() {
 
     const eventIds = (events ?? []).map(event => event.id);
     const { data: attendance, error: attendanceError } = eventIds.length
-      ? await supabase.from("attendance").select("team_id,event_id,points").in("event_id", eventIds)
+      ? await supabase.from("attendance").select("team_id,event_id,points,status").in("event_id", eventIds)
       : { data: [], error: null };
     if (attendanceError) throw attendanceError;
 
@@ -38,7 +38,7 @@ export async function GET() {
     for (const record of attendance ?? []) {
       const current = totals.get(record.team_id) ?? { points: 0, played: 0 };
       current.points += Number(record.points ?? 0);
-      current.played += 1;
+      if (record.status !== "absence") current.played += 1;
       totals.set(record.team_id, current);
     }
 
