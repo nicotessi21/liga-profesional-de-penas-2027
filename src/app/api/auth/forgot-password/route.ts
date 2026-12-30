@@ -1,0 +1,51 @@
+import { NextResponse } from "next/server";
+import { createHash, randomBytes } from "node:crypto";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { dniHash, normalizeDni } from "@/lib/dni-identity";
+import { sendLpdpEmail } from "@/lib/email";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  let body: { dni?: unknown };
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ message: "Si los datos corresponden a una cuenta con correo verificado, recibirás un enlace." });
+  }
+
+  const dni = normalizeDni(body.dni);
+  if (!dni) {
+    return NextResponse.json({ message: "Si los datos corresponden a una cuenta con correo verificado, recibirás un enlace." });
+  }
+
+  try {
+    const admin = createAdminClient();
+    const { data: profile } = await admin.from("profiles")
+      .select("id,recovery_email,recovery_email_verified_at,blocked_at")
+      .eq("dni_hash", dniHash(dni)).maybeSingle();
+
+    if (profile?.recovery_email && profile.recovery_email_verified_at && !profile.blocked_at) {
+      const rawToken = randomBytes(32).toString("hex");
+      const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+      await admin.from("account_email_tokens").update({ consumed_at: new Date().toISOString() })
+        .eq("profile_id", profile.id).eq("purpose", "password_reset").is("consumed_at", null);
+      const { error } = await admin.from("account_email_tokens").insert({
+        profile_id: profile.id,
+        token_hash: tokenHash,
+        purpose: "password_reset",
+        expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      });
+      if (error) throw error;
+
+      const resetUrl = `${process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin}/restablecer?token=${rawToken}`;
+      await sendLpdpEmail(
+        profile.recovery_email,
+        "Recuperá tu contraseña - LPDP",
+        `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>Recuperación de contraseña</h2><p>Recibimos un pedido para cambiar la contraseña de tu cuenta LPDP.</p><p><a href="${resetUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">CREAR NUEVA CONTRASEÑA</a></p><p>El enlace vence en una hora. Si no hiciste este pedido, ignorá el mensaje.</p></div>`
+      );
+    }
+  } catch {
+    // Respuesta genérica para no revelar si un DNI está registrado.
+  }
+
+  return NextResponse.json({ message: "Si los datos corresponden a una cuenta con correo verificado, recibirás un enlace." });
+}
