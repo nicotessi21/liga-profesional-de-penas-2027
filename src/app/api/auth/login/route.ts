@@ -49,14 +49,14 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const { data: profile, error: profileError } = await admin
       .from("profiles")
-      .select("blocked_at")
+      .select("blocked_at,recovery_email_verified_at")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profileError || !profile || profile.blocked_at) {
+    if (profileError || !profile || profile.blocked_at || !profile.recovery_email_verified_at) {
       await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "Esta cuenta no puede ingresar. Contactá a la administración." },
+        { error: "Verificá tu correo de recuperación antes de ingresar. Revisá tu bandeja de entrada." },
         { status: 403 }
       );
     }
