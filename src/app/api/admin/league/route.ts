@@ -41,7 +41,8 @@ export async function POST(request: NextRequest) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const eventDate = typeof body?.eventDate === "string" ? body.eventDate : "";
     if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
-    const admin = access.admin!;\n    const userId = access.userId!;
+    const admin = access.admin!;
+    const userId = access.userId!;
     const { data: lastEvent, error: numberError } = await admin.from("events").select("event_number").not("event_number", "is", null).order("event_number", { ascending: false }).limit(1).maybeSingle();
     if (numberError) throw numberError;
     const record = {
@@ -77,7 +78,8 @@ export async function PATCH(request: NextRequest) {
     if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
       return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
     }
-    const admin = access.admin!;\n    const userId = access.userId!;
+    const admin = access.admin!;
+    const userId = access.userId!;
     const { data: oldRecord, error: oldError } = await admin.from("attendance").select("*").eq("event_id", eventId).eq("team_id", teamId).maybeSingle();
     if (oldError) throw oldError;
     const { data: saved, error } = await admin.from("attendance").upsert({
