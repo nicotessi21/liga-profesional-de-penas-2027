@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dniLoginEmail, normalizeDni } from "@/lib/dni-identity";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const allowed = await consumeAuthRateLimit(request, "login", 10, 15 * 60, dniLoginEmail(dni));
+    if (!allowed) {
+      return NextResponse.json({ error: "Demasiados intentos. Esperá 15 minutos y volvé a probar." }, { status: 429 });
+    }
     const supabase = await createServerClient();
     const { error } = await supabase.auth.signInWithPassword({
       email: dniLoginEmail(dni),
