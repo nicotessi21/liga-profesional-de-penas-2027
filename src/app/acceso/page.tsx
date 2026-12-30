@@ -30,6 +30,7 @@ const shapeClips: Record<ShieldShape, string> = {
 export default function AccesoPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [dni, setDni] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -63,7 +64,7 @@ export default function AccesoPage() {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
       const payload = mode === "login"
         ? { dni, password }
-        : { dni, password, confirmPassword, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
+        : { dni, password, confirmPassword, recoveryEmail, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -72,6 +73,10 @@ export default function AccesoPage() {
       const result = await response.json();
       if (!response.ok) {
         setMessage(result.error || "No se pudo completar la operación.");
+        return;
+      }
+      if (mode === "register") {
+        setMessage("Te enviamos un correo para verificar tu dirección. Revisá tu bandeja de entrada y spam antes de ingresar.");
         return;
       }
       window.location.href = "/";
@@ -119,6 +124,7 @@ export default function AccesoPage() {
                   <label>NOMBRE<input value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Tu nombre" autoComplete="given-name" required /></label>
                   <label>APELLIDO<input value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Tu apellido" autoComplete="family-name" required /></label>
                 </div>
+                <label>MAIL DE RECUPERACIÓN<input type="email" value={recoveryEmail} onChange={e=>setRecoveryEmail(e.target.value)} placeholder="tunombre@correo.com" autoComplete="email" maxLength={254} required /><small className="access-field-help">Es privado. Lo usaremos para verificar tu cuenta y recuperar tu contraseña.</small></label>
                 <label>NOMBRE DE LA PEÑA<input value={teamName} onChange={e=>setTeamName(e.target.value)} placeholder="Ej. Los del Fuego" maxLength={40} required /></label>
                 <label>APODO DE LA PEÑA (OPCIONAL)<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Ej. La banda del asado" maxLength={50} /></label>
                 <label>LEMA (OPCIONAL)<input value={motto} onChange={e=>setMotto(e.target.value)} placeholder="Ej. Siempre al punto" maxLength={160} /></label>
@@ -168,6 +174,7 @@ export default function AccesoPage() {
             {message && <div className="access-message" role="alert">{message}</div>}
             <button className="access-submit" type="submit" disabled={busy || mode === "register"}>{busy ? "PROCESANDO..." : mode === "login" ? "INGRESAR A LA LIGA" : "REGISTRO PRÓXIMAMENTE"}</button>
           </form>
+          {mode === "login" && <div className="access-forgot"><Link href="/recuperar">¿OLVIDASTE TU CONTRASEÑA?</Link></div>}
           <div className="access-security"><LockKeyhole size={13}/> ACCESO PROTEGIDO · DATOS PERSONALES PRIVADOS</div>
           <div className="access-foot"><UserRound size={13}/> ¿Todavía no tenés cuenta? <button type="button" onClick={()=>{setMode(mode === "login" ? "register" : "login");setMessage("");}}>{mode === "login" ? "Conocé el registro" : "Volver al ingreso"}</button></div>
         </div>
