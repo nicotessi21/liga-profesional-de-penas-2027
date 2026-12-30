@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -18,8 +19,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const admin = createAdminClient();
+    const ipAllowed = await consumeAuthRateLimit(request, "reset-password-ip", 20, 60 * 60);
+    if (!ipAllowed) return NextResponse.json({ error: "Demasiados intentos. Esperá una hora y volvé a intentar." }, { status: 429 });
     const tokenHash = createHash("sha256").update(token).digest("hex");
+    const tokenAllowed = await consumeAuthRateLimit(request, "reset-password-token", 5, 60 * 60, tokenHash);
+    if (!tokenAllowed) return NextResponse.json({ error: "Se alcanzó el límite de intentos para este enlace. Solicitá uno nuevo." }, { status: 429 });
+    const admin = createAdminClient();
     const { data: record, error } = await admin.from("account_email_tokens")
       .select("id,profile_id,expires_at,consumed_at")
       .eq("token_hash", tokenHash).eq("purpose", "password_reset").maybeSingle();
