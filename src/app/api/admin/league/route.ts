@@ -71,6 +71,38 @@ export async function PATCH(request: NextRequest) {
     const access = await authorize();
     if (access.response) return access.response;
     const body = await request.json().catch(() => null);
+    const admin = access.admin!;
+    const userId = access.userId!;
+    if (body?.action === "update_event" || body?.action === "cancel_event") {
+      const eventId = typeof body.eventId === "string" ? body.eventId : "";
+      if (!/^[0-9a-f-]{36}$/i.test(eventId)) return NextResponse.json({ error: "Juntada inválida." }, { status: 400 });
+      const { data: oldEvent, error: oldEventError } = await admin.from("events").select("*").eq("id", eventId).maybeSingle();
+      if (oldEventError) throw oldEventError;
+      if (!oldEvent) return NextResponse.json({ error: "No se encontró la juntada." }, { status: 404 });
+      if (body.action === "cancel_event") {
+        const { data: event, error } = await admin.from("events").update({ status: "cancelled" }).eq("id", eventId).select().single();
+        if (error) throw error;
+        const { error: auditError } = await admin.from("audit_logs").insert({ actor_id: userId, action: "cancel", entity_type: "event", entity_id: eventId, old_data: oldEvent, new_data: event });
+        if (auditError) throw auditError;
+        return NextResponse.json({ event });
+      }
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const eventDate = typeof body.eventDate === "string" ? body.eventDate : "";
+      if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
+      const update = {
+        name,
+        event_date: eventDate,
+        location: typeof body.location === "string" ? body.location.trim().slice(0, 160) || null : null,
+        host: typeof body.host === "string" ? body.host.trim().slice(0, 120) || null : null,
+        menu: typeof body.menu === "string" ? body.menu.trim().slice(0, 300) || null : null,
+        description: typeof body.description === "string" ? body.description.trim().slice(0, 1000) || null : null,
+      };
+      const { data: event, error } = await admin.from("events").update(update).eq("id", eventId).select().single();
+      if (error) throw error;
+      const { error: auditError } = await admin.from("audit_logs").insert({ actor_id: userId, action: "update", entity_type: "event", entity_id: eventId, old_data: oldEvent, new_data: event });
+      if (auditError) throw auditError;
+      return NextResponse.json({ event });
+    }
     const eventId = typeof body?.eventId === "string" ? body.eventId : "";
     const teamId = typeof body?.teamId === "string" ? body.teamId : "";
     const status = body?.status;
@@ -78,8 +110,6 @@ export async function PATCH(request: NextRequest) {
     if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
       return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
     }
-    const admin = access.admin!;
-    const userId = access.userId!;
     const { data: oldRecord, error: oldError } = await admin.from("attendance").select("*").eq("event_id", eventId).eq("team_id", teamId).maybeSingle();
     if (oldError) throw oldError;
     const { data: saved, error } = await admin.from("attendance").upsert({
