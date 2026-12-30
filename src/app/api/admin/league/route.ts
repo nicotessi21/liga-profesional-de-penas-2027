@@ -110,6 +110,13 @@ export async function PATCH(request: NextRequest) {
     if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
       return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
     }
+    const { data: targetEvent, error: targetEventError } = await admin.from("events").select("id,status").eq("id", eventId).maybeSingle();
+    if (targetEventError) throw targetEventError;
+    if (!targetEvent) return NextResponse.json({ error: "No se encontró la juntada seleccionada." }, { status: 404 });
+    if (targetEvent.status === "cancelled") return NextResponse.json({ error: "No se pueden cargar asistencias en una juntada cancelada." }, { status: 409 });
+    const { data: targetTeam, error: targetTeamError } = await admin.from("teams").select("id").eq("id", teamId).maybeSingle();
+    if (targetTeamError) throw targetTeamError;
+    if (!targetTeam) return NextResponse.json({ error: "No se encontró la peña seleccionada." }, { status: 404 });
     const { data: oldRecord, error: oldError } = await admin.from("attendance").select("*").eq("event_id", eventId).eq("team_id", teamId).maybeSingle();
     if (oldError) throw oldError;
     const { data: saved, error } = await admin.from("attendance").upsert({
