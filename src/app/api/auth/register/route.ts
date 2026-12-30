@@ -134,6 +134,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Se alcanzó el límite de intentos de registro. Probá nuevamente más tarde." }, { status: 429 });
     }
     const admin = createAdminClient();
+    const { data: existingTestAccount, error: testEmailLookupError } = await admin
+      .from("profiles").select("id").eq("recovery_email", recoveryEmail).maybeSingle();
+    if (testEmailLookupError) {
+      return NextResponse.json({ error: "No se pudo validar la cuenta de prueba." }, { status: 500 });
+    }
+    if (existingTestAccount) {
+      return NextResponse.json({ error: "La cuenta de prueba autorizada ya fue creada." }, { status: 409 });
+    }
     const hash = dniHash(dni);
     const { data: existing, error: lookupError } = await admin
       .from("profiles")
