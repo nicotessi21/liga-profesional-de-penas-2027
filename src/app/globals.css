@@ -309,3 +309,11 @@
 .my-team-form .score-primary{display:flex;align-items:center;justify-content:center;gap:8px}
 .my-team-form .admin-refresh{justify-content:center}
 @media(max-width:700px){.my-team-content{padding:30px 0 50px}.my-team-layout{grid-template-columns:1fr}.my-team-preview{min-height:260px}.my-team-preview>img,.my-team-no-crest{height:145px}.my-team-preview>img{width:150px}.my-team-form{padding:18px}}
+
+/* Gestión de edición y cancelación de juntadas */
+.score-event-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.score-event-actions .score-primary{width:auto;min-width:150px}
+.score-event-edit{margin:12px 0 18px;padding:16px;background:#0c2030;border:1px solid #30495c}
+.score-event-edit .score-event-actions{margin:2px 0 0}
+.score-event-edit .score-event-actions button{flex:1}
+@media(max-width:600px){.score-event-actions{align-items:stretch}.score-event-actions button{flex:1}}
