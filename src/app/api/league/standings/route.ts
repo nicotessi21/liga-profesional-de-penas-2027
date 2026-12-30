@@ -6,9 +6,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const now = new Date();
-    const year = now.getFullYear() === 2026 && now.getMonth() === 11 ? 2027 : now.getFullYear();
-    const month = now.getFullYear() === 2026 && now.getMonth() === 11 ? 0 : now.getMonth();
+    const dateParts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Argentina/Buenos_Aires",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(new Date());
+    const yearPart = Number(dateParts.find(part => part.type === "year")?.value);
+    const monthPart = Number(dateParts.find(part => part.type === "month")?.value) - 1;
+    const isPreLaunch = yearPart === 2026 && monthPart === 11;
+    const year = isPreLaunch ? 2027 : yearPart;
+    const month = isPreLaunch ? 0 : monthPart;
     const startMonth = month < 6 ? 0 : 6;
     const start = new Date(Date.UTC(year, startMonth, 1)).toISOString().slice(0, 10);
     const end = new Date(Date.UTC(year, startMonth + 6, 0)).toISOString().slice(0, 10);
