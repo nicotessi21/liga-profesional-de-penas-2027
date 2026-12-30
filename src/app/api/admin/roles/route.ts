@@ -57,6 +57,10 @@ export async function POST(request: NextRequest) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(profileId)) {
       return NextResponse.json({ error: "Participante inválido." }, { status: 400 });
     }
+    const { data: targetProfile, error: profileError } = await access.admin.from("profiles").select("id,blocked_at").eq("id", profileId).maybeSingle();
+    if (profileError) throw profileError;
+    if (!targetProfile) return NextResponse.json({ error: "No se encontró al participante." }, { status: 404 });
+    if (targetProfile.blocked_at) return NextResponse.json({ error: "No se puede designar como administrador a una cuenta bloqueada." }, { status: 409 });
     const { data: existing, error: existingError } = await access.admin.from("admin_users").select("role").eq("profile_id", profileId).maybeSingle();
     if (existingError) throw existingError;
     if (existing?.role === "super_admin") return NextResponse.json({ error: "No se puede modificar el rol de un superadministrador desde esta función." }, { status: 409 });
