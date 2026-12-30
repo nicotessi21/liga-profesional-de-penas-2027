@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ScoringManager from "./ScoringManager";
+import { promotionBanter, relegationBanter } from "@/lib/football-banter";
 import { ArrowLeft, CalendarDays, ShieldCheck, Users, UserRound, RefreshCw, Shield, AlertCircle, UserPlus, UserMinus } from "lucide-react";
 
 type Overview = {
@@ -113,7 +114,9 @@ export default function AdministrationPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "No se pudo cerrar el torneo.");
-      window.alert(`${label} cerrado. Se registraron ${result.closure?.movements ?? 6} movimientos de división.`);
+      const promoted = (result.closure?.promotedTeams ?? []).map((team: { teamName: string }) => team.teamName).join(", ");
+      const relegated = (result.closure?.relegatedTeams ?? []).map((team: { teamName: string }) => team.teamName).join(", ");
+      window.alert(`${label} cerrado.\n\nASCENSOS A PRIMERA A: ${promoted || "3 peñas"}\n${promotionBanter[0]}\n\nDESCENSOS A B NACIONAL: ${relegated || "3 peñas"}\n${relegationBanter[0]}`);
       window.location.reload();
     } catch (err) {
       setClosureError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
