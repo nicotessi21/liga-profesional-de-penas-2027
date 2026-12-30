@@ -1,3 +1,4 @@
+import "server-only";
 import { createHmac } from "node:crypto";
 
 function getDniSecret() {
@@ -10,8 +11,8 @@ function getDniSecret() {
 
 export function normalizeDni(value: unknown) {
   if (typeof value !== "string") return null;
-  const dni = value.replace(/\\D/g, "");
-  return /^\\d{7,8}$/.test(dni) ? dni : null;
+  const dni = value.replace(/\D/g, "");
+  return /^\d{7,8}$/.test(dni) ? dni : null;
 }
 
 export function dniHash(dni: string) {
