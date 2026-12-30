@@ -77,7 +77,7 @@ export async function PATCH(request: NextRequest) {
     if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
       return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
     }
-    const { admin, userId } = access;
+    const admin = access.admin!;\n    const userId = access.userId!;
     const { data: oldRecord, error: oldError } = await admin.from("attendance").select("*").eq("event_id", eventId).eq("team_id", teamId).maybeSingle();
     if (oldError) throw oldError;
     const { data: saved, error } = await admin.from("attendance").upsert({
