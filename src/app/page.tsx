@@ -68,7 +68,7 @@ export default function Home() {
   },[]);
   useEffect(()=>{
     if (news.length < 2) return;
-    const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),3000);
+    const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),7000);
     return ()=>clearInterval(timer);
   },[news.length]);
   const tournament = getTournament();
