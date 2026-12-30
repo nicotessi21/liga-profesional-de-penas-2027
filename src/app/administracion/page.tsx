@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import ScoringManager from "./ScoringManager";
 import { ArrowLeft, CalendarDays, ShieldCheck, Users, UserRound, RefreshCw, Shield, AlertCircle, UserPlus, UserMinus } from "lucide-react";
 
 type Overview = {
@@ -163,6 +164,8 @@ export default function AdministrationPage() {
             </div>
           ) : <p className="admin-note">La gestión de roles está reservada al superadministrador.</p>}
         </section>
+
+        <ScoringManager />
       </div>
     </main>
   );
