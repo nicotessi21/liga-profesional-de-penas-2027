@@ -265,3 +265,7 @@
 .score-points{display:inline-grid;place-items:center;min-width:27px;height:27px;border:1px solid #806724;color:var(--gold-pale);font-family:'Barlow Condensed';font-size:17px}
 .score-table td small{display:block;margin-top:3px;color:#8297a6;font-size:7px}
 @media(max-width:760px){.score-layout{grid-template-columns:1fr}.score-form-grid{grid-template-columns:1fr}.score-event-picker{align-items:stretch;flex-direction:column}.score-event-picker>span{text-align:left}.score-list-heading{align-items:flex-start}.score-panel{padding:14px}}
+
+
+/* Escudos reales en la tabla oficial */
+.team-crest-image{object-fit:contain;clip-path:none;background:transparent;padding:1px;flex:0 0 29px}
