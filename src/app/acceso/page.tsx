@@ -54,7 +54,7 @@ export default function AccesoPage() {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
       const payload = mode === "login"
         ? { dni, password }
-        : { dni, password, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
+        : { dni, password, confirmPassword, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
