@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, Save, Shield, RefreshCw } from "lucide-react";
 
 type Team = { id: string; name: string; nickname: string | null; description: string | null; shield_url: string | null; division: string; primary_color: string | null; secondary_color: string | null };
