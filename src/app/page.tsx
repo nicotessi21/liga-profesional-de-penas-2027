@@ -2,18 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowDownRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Shield, Trophy, Utensils, Users, X } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Shield, Trophy, Utensils, Users, X } from "lucide-react";
 
-const primera = [
-  { pos: "01", name: "LOS DEL FUEGO", alias: "La vieja escuela", pts: 28, played: 9, status: "stable" },
-  { pos: "02", name: "CARBÓN FC", alias: "Siempre al punto", pts: 25, played: 9, status: "stable" },
-  { pos: "03", name: "LA 12 DEL HUMO", alias: "Humo y gloria", pts: 23, played: 9, status: "stable" },
-  { pos: "04", name: "PARRILLA CENTRAL", alias: "Los del fondo", pts: 21, played: 8, status: "stable" },
-  { pos: "05", name: "FUEGO SAGRADO", alias: "Sin apuro", pts: 19, played: 9, status: "down" },
-  { pos: "06", name: "LOS TIZONES", alias: "A fuego lento", pts: 17, played: 9, status: "down" },
-  { pos: "07", name: "PUNTO Y BRASA", alias: "La banda del patio", pts: 15, played: 8, status: "down" }
-];
-const segunda: typeof primera = [];
+type StandingTeam = { id: string; name: string; nickname: string | null; division: string; shieldUrl: string | null; primaryColor: string | null; secondaryColor: string | null; points: number; played: number };
 const nav = [
   { label: "Inicio", icon: Flame },
   { label: "Primera A", icon: Trophy },
@@ -41,11 +32,18 @@ const getTournament = () => {
       : `1 DE JULIO — 31 DE DICIEMBRE DE ${tournamentYear}`
   };
 };
-function Crest({name}:{name:string}) { return <span className="team-crest">{name.split(" ").slice(0,2).map(x=>x[0]).join("")}</span>; }
+function Crest({team}:{team:StandingTeam}) {
+  return team.shieldUrl
+    ? <img className="team-crest team-crest-image" src={team.shieldUrl} alt={`Escudo de ${team.name}`} />
+    : <span className="team-crest" style={{ background: team.primaryColor || "#243b4c", color: "#fff" }}>{team.name.split(" ").slice(0,2).map(x=>x[0]).join("")}</span>;
+}
 
 export default function Home() {
   const [active,setActive] = useState("Inicio");
   const [division,setDivision] = useState<"Primera"|"Segunda">("Primera");
+  const [standings,setStandings] = useState<StandingTeam[]>([]);
+  const [standingsLoading,setStandingsLoading] = useState(true);
+  const [standingsError,setStandingsError] = useState(false);
   const [mobileOpen,setMobileOpen] = useState(false);
   const [news,setNews] = useState<{title:string;url:string;source:string;publishedAt:string}[]>([]);
   const [newsLoading,setNewsLoading] = useState(true);
@@ -53,6 +51,24 @@ export default function Home() {
   const [activeNewsIndex,setActiveNewsIndex] = useState(0);
   const [account,setAccount] = useState<{firstName:string;teamName:string|null;role:string}|null>(null);
   const [accountChecked,setAccountChecked] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const loadStandings = async () => {
+      try {
+        const response = await fetch("/api/league/standings", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudo cargar la tabla");
+        const data = await response.json();
+        if (alive) { setStandings(data.teams ?? []); setStandingsError(false); }
+      } catch {
+        if (alive) setStandingsError(true);
+      } finally {
+        if (alive) setStandingsLoading(false);
+      }
+    };
+    void loadStandings();
+    const interval = setInterval(loadStandings, 60 * 1000);
+    return () => { alive = false; clearInterval(interval); };
+  }, []);
   useEffect(()=>{
     let alive = true;
     const loadNews = async () => {
@@ -87,7 +103,7 @@ export default function Home() {
     return ()=>clearInterval(timer);
   },[news.length]);
   const tournament = getTournament();
-  const rows = division === "Primera" ? primera : segunda;
+  const rows = standings.filter(team => team.division === division).sort((a,b) => b.points - a.points || a.name.localeCompare(b.name, "es"));
   return <main className="lpdp-app">
     <aside className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}>
       <a className="brand-lockup" href="#" onClick={()=>setActive("Inicio")}><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Escudo LPDP" width={62} height={70} priority/><span><small>LIGA PROFESIONAL</small><b>DE PEÑAS</b><i>TEMPORADA {tournament.year}</i></span></a>
@@ -104,8 +120,8 @@ export default function Home() {
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
           <div className="section-heading"><div><div className="overline">01 <span/> EL CAMPEONATO</div><h2>LA TABLA <em>DE POSICIONES</em></h2></div><span className="issue-number">TABLA OFICIAL / {tournament.name} {tournament.year}</span></div>
-          <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA A</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>B NACIONAL</span></button><small>DATOS ILUSTRATIVOS · DEMO</small></div>
-          {rows.length === 0 ? <div className="empty-division"><Shield size={30}/><b>LA B NACIONAL TODAVÍA ESTÁ VACÍA</b><p>Todos los equipos arrancan en Primera A. Los primeros descensos llegarán al cierre del Apertura.</p></div> : <div className="standings-table"><div className="table-head"><span>POS.</span><span>ESCUDO / PEÑA</span><span>PTS</span><span>J</span><span>CLASIFICACIÓN</span></div>{rows.map((team,i)=><div className={"table-row "+(team.status==="up"?"promotion":team.status==="down"?"relegation":"")} key={team.name}><span className="position">{team.pos}</span><span className="team"><Crest name={team.name}/><span><b>{team.name}</b><small>{team.alias}</small></span></span><b className="points">{team.pts}<small>PTS</small></b><span className="played">{team.played}</span><span className="classification">{team.status==="up"?<><ArrowUpRight/> ZONA DE ASCENSO</>:team.status==="down"?<><ArrowDownRight/> ZONA DE DESCENSO</>:<i>—</i>}</span></div>)}<div className="legend"><span><i className="up-key"/> ASCENSO</span><span><i className="down-key"/> DESCENSO</span><small>Las posiciones se actualizarán con resultados oficiales.</small></div></div>}
+          <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA A</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>B NACIONAL</span></button><small>{standingsLoading ? "CARGANDO TABLA OFICIAL..." : "PUNTAJES OFICIALES · ACTUALIZACIÓN AUTOMÁTICA"}</small></div>
+          {standingsLoading ? <div className="empty-division"><Shield size={30}/><b>CARGANDO LA TABLA OFICIAL</b><p>Consultando equipos y puntajes registrados.</p></div> : standingsError ? <div className="empty-division"><Shield size={30}/><b>NO SE PUDO CARGAR LA TABLA</b><p>Intentá actualizar la página dentro de unos minutos.</p></div> : rows.length === 0 ? <div className="empty-division"><Shield size={30}/><b>{division === "Primera" ? "TODAVÍA NO HAY PEÑAS EN PRIMERA A" : "LA B NACIONAL TODAVÍA ESTÁ VACÍA"}</b><p>{division === "Primera" ? "Cuando se registren equipos activos, aparecerán en esta tabla." : "Los equipos que asciendan al cierre del torneo ocuparán esta división."}</p></div> : <div className="standings-table"><div className="table-head"><span>POS.</span><span>ESCUDO / PEÑA</span><span>PTS</span><span>J</span><span>CLASIFICACIÓN</span></div>{rows.map((team,i)=><div className="table-row stable" key={team.id}><span className="position">{String(i+1).padStart(2,"0")}</span><span className="team"><Crest team={team}/><span><b>{team.name}</b><small>{team.nickname || "Peña participante"}</small></span></span><b className="points">{team.points}<small>PTS</small></b><span className="played">{team.played}</span><span className="classification"><i>—</i></span></div>)}<div className="legend"><span><i className="up-key"/> ASCENSO</span><span><i className="down-key"/> DESCENSO</span><small>Puntajes acumulados en el torneo actual.</small></div></div>}
         </section>
         <div className="headline-strip"><span>COMPETENCIA</span><b>·</b><span>COMUNIDAD</span><b>·</b><span>TRADICIÓN</span><b>·</b><span>PASIÓN</span><small>EDICIÓN 01 / 2027</small></div>
         <section className="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA A / B NACIONAL</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">A CONFIRMAR</b></div></section>
