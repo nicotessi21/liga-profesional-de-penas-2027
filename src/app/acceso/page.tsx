@@ -114,7 +114,7 @@ export default function AccesoPage() {
           {mode === "register" && (
             <div className="registration-notice">
               <LockKeyhole size={16}/>
-              <span><b>INSCRIPCIONES EN PREPARACIÓN</b> El registro todavía está cerrado mientras terminamos las pruebas. Podés diseñar tu peña, pero aún no crear una cuenta.</span>
+              <span><b>PRUEBA CONTROLADA</b> El registro está habilitado únicamente para la dirección de correo autorizada para esta prueba. Las inscripciones generales siguen cerradas.</span>
             </div>
           )}
           <form className="access-form" onSubmit={handleSubmit}>
@@ -172,7 +172,7 @@ export default function AccesoPage() {
             </label>
             {mode === "register" && <label>REPETIR CONTRASEÑA<input type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Volvé a escribir tu contraseña" minLength={10} required /></label>}
             {message && <div className="access-message" role="alert">{message}</div>}
-            <button className="access-submit" type="submit" disabled={busy || mode === "register"}>{busy ? "PROCESANDO..." : mode === "login" ? "INGRESAR A LA LIGA" : "REGISTRO PRÓXIMAMENTE"}</button>
+            <button className="access-submit" type="submit" disabled={busy}>{busy ? "PROCESANDO..." : mode === "login" ? "INGRESAR A LA LIGA" : "CREAR CUENTA DE PRUEBA"}</button>
           </form>
           {mode === "login" && <div className="access-forgot"><Link href="/recuperar">¿OLVIDASTE TU CONTRASEÑA?</Link></div>}
           <div className="access-security"><LockKeyhole size={13}/> ACCESO PROTEGIDO · DATOS PERSONALES PRIVADOS</div>
