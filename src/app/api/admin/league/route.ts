@@ -7,19 +7,19 @@ export const runtime = "nodejs";
 async function authorize() {
   const session = await createClient();
   const { data: { user }, error } = await session.auth.getUser();
-  if (error || !user) return { response: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }) };
+  if (error || !user) return { response: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }), admin: null, userId: null as string | null };
   const admin = createAdminClient();
   const { data: role, error: roleError } = await admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle();
-  if (roleError) return { response: NextResponse.json({ error: "No se pudo comprobar el permiso." }, { status: 500 }) };
-  if (!role || !["admin", "super_admin"].includes(role.role)) return { response: NextResponse.json({ error: "No tenés permisos administrativos." }, { status: 403 }) };
-  return { admin, userId: user.id };
+  if (roleError) return { response: NextResponse.json({ error: "No se pudo comprobar el permiso." }, { status: 500 }), admin: null, userId: null as string | null };
+  if (!role || !["admin", "super_admin"].includes(role.role)) return { response: NextResponse.json({ error: "No tenés permisos administrativos." }, { status: 403 }), admin: null, userId: null as string | null };
+  return { response: null, admin, userId: user.id };
 }
 
 export async function GET() {
   try {
     const access = await authorize();
     if (access.response) return access.response;
-    const { admin } = access;
+    const admin = access.admin!;
     const [{ data: events, error: eventsError }, { data: teams, error: teamsError }, { data: attendance, error: attendanceError }] = await Promise.all([
       admin.from("events").select("id,event_number,name,event_date,location,host,menu,description,status,created_at").order("event_date", { ascending: false }),
       admin.from("teams").select("id,name,nickname,division").eq("status", "active").order("name"),
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const eventDate = typeof body?.eventDate === "string" ? body.eventDate : "";
     if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
-    const { admin, userId } = access;
+    const admin = access.admin!;\n    const userId = access.userId!;
     const { data: lastEvent, error: numberError } = await admin.from("events").select("event_number").not("event_number", "is", null).order("event_number", { ascending: false }).limit(1).maybeSingle();
     if (numberError) throw numberError;
     const record = {
