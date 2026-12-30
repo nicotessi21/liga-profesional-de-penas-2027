@@ -20,3 +20,26 @@
  .topbar{height:58px;padding:0 15px;gap:12px}
  .top-meta{margin-left:auto}
 }
+
+
+/* Folklore argentino e historia */
+.empty-division{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border:1px dashed #40596c;background:linear-gradient(120deg,#10283a,#0a1d2b);color:var(--gold);padding:25px}
+.empty-division b{font-family:'Barlow Condensed';font-size:22px;letter-spacing:.7px;color:var(--text)}
+.empty-division p{max-width:440px;margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+.folklore-section{padding:34px 0 42px;border-top:1px solid var(--line)}
+.folklore-feature{padding:23px 25px;background:linear-gradient(110deg,#142f43,#0a1c2a);border:1px solid #42576a;position:relative;overflow:hidden}
+.folklore-feature:after{content:'“';position:absolute;right:25px;top:-43px;font-family:Georgia,serif;font-size:180px;color:#ffffff08;pointer-events:none}
+.folklore-kicker{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:8px;font-weight:800;letter-spacing:1.5px}
+.folklore-feature>p{position:relative;z-index:1;font-family:'Barlow Condensed';font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.05;max-width:800px;margin:18px 0;color:var(--text)}
+.folklore-feature button{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid #8c6b1d;color:var(--gold-pale);padding:10px 13px;font-size:8px;font-weight:800;letter-spacing:1px}
+.history-heading{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px;color:var(--gold);font-size:8px;font-weight:800;letter-spacing:1.5px}
+.history-heading small{color:#718899;font-size:7px}
+.history-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.history-card{padding:16px;background:#0c2030;border:1px solid var(--line);min-height:150px}
+.history-card>span{font-size:7px;color:var(--gold);font-weight:800;letter-spacing:1px}
+.history-card h3{font-family:'Barlow Condensed';font-size:20px;line-height:1;margin:12px 0 8px}
+.history-card p{font-size:9px;line-height:1.65;color:#9aabb6;margin:0}
+.folklore-note{font-size:8px;color:#718899;margin:13px 0 0}
+@media(max-width:1050px){.history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.folklore-section{padding:27px 0}.folklore-feature{padding:18px}.history-grid{grid-template-columns:1fr 1fr}.history-card{padding:12px;min-height:160px}.history-card h3{font-size:18px}.history-heading small{font-size:6px}}
+@media(max-width:390px){.history-grid{grid-template-columns:1fr}.history-card{min-height:auto}}
