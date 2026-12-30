@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { dniHash, dniLoginEmail, normalizeDni } from "@/lib/dni-identity";
 import { createHash, randomBytes } from "node:crypto";
 import { sendLpdpEmail } from "@/lib/email";
+import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -128,6 +129,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const allowed = await consumeAuthRateLimit(request, "register", 5, 60 * 60);
+    if (!allowed) {
+      return NextResponse.json({ error: "Se alcanzó el límite de intentos de registro. Probá nuevamente más tarde." }, { status: 429 });
+    }
     const admin = createAdminClient();
     const hash = dniHash(dni);
     const { data: existing, error: lookupError } = await admin
