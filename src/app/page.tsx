@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Shield, Trophy, Utensils, Users, X } from "lucide-react";
 
+type PublicEvent = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type StandingTeam = { id: string; name: string; nickname: string | null; division: string; shieldUrl: string | null; primaryColor: string | null; secondaryColor: string | null; points: number; played: number };
 const nav = [
   { label: "Inicio", icon: Flame },
@@ -42,6 +43,9 @@ export default function Home() {
   const [active,setActive] = useState("Inicio");
   const [division,setDivision] = useState<"Primera"|"Segunda">("Primera");
   const [standings,setStandings] = useState<StandingTeam[]>([]);
+  const [events,setEvents] = useState<PublicEvent[]>([]);
+  const [eventsLoading,setEventsLoading] = useState(true);
+  const [eventsError,setEventsError] = useState(false);
   const [standingsLoading,setStandingsLoading] = useState(true);
   const [standingsError,setStandingsError] = useState(false);
   const [mobileOpen,setMobileOpen] = useState(false);
@@ -69,6 +73,21 @@ export default function Home() {
     const interval = setInterval(loadStandings, 60 * 1000);
     return () => { alive = false; clearInterval(interval); };
   }, []);
+  useEffect(()=>{
+    let alive = true;
+    const loadEvents = async () => {
+      try {
+        const response = await fetch("/api/league/events", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudo cargar el calendario");
+        const data = await response.json();
+        if (alive) { setEvents(data.events ?? []); setEventsError(false); }
+      } catch { if (alive) setEventsError(true); }
+      finally { if (alive) setEventsLoading(false); }
+    };
+    void loadEvents();
+    const interval = setInterval(loadEvents, 5 * 60 * 1000);
+    return () => { alive = false; clearInterval(interval); };
+  },[]);
   useEffect(()=>{
     let alive = true;
     const loadNews = async () => {
@@ -126,7 +145,7 @@ export default function Home() {
         <div className="headline-strip"><span>COMPETENCIA</span><b>·</b><span>COMUNIDAD</span><b>·</b><span>TRADICIÓN</span><b>·</b><span>PASIÓN</span><small>EDICIÓN 01 / 2027</small></div>
         <section className="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA A / B NACIONAL</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">A CONFIRMAR</b></div></section>
         <section className="editorial-grid">
-          <article className="agenda"><div className="card-top"><span>03 / AGENDA OFICIAL</span><CalendarDays size={17}/></div><div className="overline">PRÓXIMO ENCUENTRO</div><h3>LA PRÓXIMA<br/><em>JUNTADA.</em></h3><div className="event-placeholder"><Flame size={32}/><b>FECHA A CONFIRMAR</b></div><div className="event-meta"><span><MapPin/> Lugar a confirmar</span><span><Utensils/> Menú a confirmar</span><span><Clock3/> Horario a confirmar</span></div><button onClick={()=>setActive("Fechas")}>VER CALENDARIO <ChevronRight size={15}/></button></article>
+          <article className="agenda" id="agenda"><div className="card-top"><span>03 / AGENDA OFICIAL</span><CalendarDays size={17}/></div><div className="overline">PRÓXIMO ENCUENTRO</div><h3>LA PRÓXIMA<br/><em>JUNTADA.</em></h3><div className="public-events-list">{eventsLoading ? <div className="public-events-state">CARGANDO PRÓXIMAS JUNTADAS...</div> : eventsError ? <div className="public-events-state">NO SE PUDO ACTUALIZAR EL CALENDARIO.</div> : events.length === 0 ? <div className="event-placeholder"><Flame size={28}/><b>PRÓXIMA FECHA A CONFIRMAR</b></div> : events.slice(0,3).map(event=><div className="public-event" key={event.id}><div className="public-event-date"><b>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><small>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</small></div><div className="public-event-info"><b>{event.name}</b><small>{event.location || "Lugar a confirmar"}{event.host ? ` · ${event.host}` : ""}</small>{event.menu ? <small className="public-event-menu"><Utensils/> {event.menu}</small> : null}</div></div>)}</div><button onClick={()=>{setActive("Fechas");document.getElementById("agenda")?.scrollIntoView({behavior:"smooth"})}}>VER PRÓXIMAS FECHAS <ChevronRight size={15}/></button></article>
           <article className="rules"><div className="card-top"><span>04 / REGLAMENTO</span><Shield size={17}/></div><div className="overline">EL SISTEMA DE PUNTOS</div><h3>CADA PUNTO<br/>HACE <em>HISTORIA.</em></h3><p>La tabla se define con compromiso, presencia y ese punto extra para quien se pone al frente de la parrilla.</p><div className="points-guide"><b>+3</b><span>ASISTENCIA COMPLETA</span><b>+1</b><span>ASISTENCIA PARCIAL</span><b>+1</b><span>POR COCINAR</span></div><button onClick={()=>setActive("Historia")}>CONOCER LA LIGA <ChevronRight size={15}/></button></article>
           <article className="honours"><div className="card-top"><span>05 / PALMARÉS</span><Trophy size={17}/></div><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={90} height={102}/><div className="overline">UNA HISTORIA POR ESCRIBIR</div><h3>EL PRÓXIMO<br/><em>CAMPEÓN.</em></h3><p>El primer nombre que quedará grabado en la historia de la LPDP.</p><button onClick={()=>setActive("Historia")}>VER PALMARÉS <ChevronRight size={15}/></button></article>
         </section>
