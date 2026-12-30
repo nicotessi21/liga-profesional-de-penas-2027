@@ -22,7 +22,8 @@ export async function GET() {
       supabase.from("events")
         .select("id")
         .gte("event_date", start)
-        .lte("event_date", end),
+        .lte("event_date", end)
+        .neq("status", "cancelled"),
     ]);
 
     if (teamsError) throw teamsError;
