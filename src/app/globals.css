@@ -5,3 +5,94 @@
 @media(max-width:1050px){.sidebar{width:215px}.page-content{padding:0 3%}.topbar{padding:0 3%}.cover-mark{margin-right:4%}.editorial-grid{grid-template-columns:1fr 1fr}.honours{grid-column:1/-1;min-height:260px!important}.table-head,.table-row{grid-template-columns:50px minmax(180px,1fr) 75px 55px 130px}}
 @media(max-width:760px){.sidebar{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:275px;transform:translateX(-100%);transition:transform .25s;box-shadow:15px 0 40px #0009}.sidebar-open{transform:translateX(0)}.mobile-toggle{display:grid;place-items:center;background:none;border:1px solid var(--line);color:var(--text);width:36px;height:36px}.backdrop{display:block;position:fixed;inset:0;background:#0009;border:0;z-index:15}.topbar{height:58px;padding:0 15px;gap:12px;justify-content:flex-start}.top-meta{margin-left:auto}.page-content{padding:0 15px}.edition-line{font-size:6px;letter-spacing:.8px}.edition-line .status{font-size:0}.edition-line .status i{font-size:initial}.cover{min-height:310px}.cover-copy{max-width:78%;padding:37px 0}.cover h1{font-size:clamp(54px,12vw,76px)}.cover-copy p{font-size:10px}.cover-mark{position:absolute;right:-20px;top:50%;transform:translateY(-50%);margin:0;opacity:.28}.cover-mark img{width:150px}.cover-mark span{display:none}.headline-strip{justify-content:flex-start;overflow:hidden;white-space:nowrap;gap:13px;font-size:6px}.headline-strip span:nth-of-type(n+3){display:none}.headline-strip small{display:none}.quick-facts{grid-template-columns:1fr 1fr;row-gap:18px;padding:19px 0}.quick-facts>div{padding:0 10px}.quick-facts>div:nth-child(2){border:0}.quick-facts>div:first-child{padding-left:0}.quick-facts b{font-size:24px}.section-heading h2{font-size:33px}.issue-number{font-size:6px}.division-tabs{gap:14px}.division-tabs button{font-size:14px}.division-tabs button span{font-size:7px}.division-tabs small{font-size:6px}.table-head,.table-row{grid-template-columns:33px minmax(130px,1fr) 49px 35px 90px;padding:0 9px}.table-head{font-size:6px}.team{gap:7px}.team-crest{width:25px;height:29px;font-size:8px}.team b{font-size:8px}.team small{font-size:7px}.points{font-size:20px}.classification{font-size:6px;letter-spacing:0;gap:3px}.classification svg{width:11px}.legend{gap:10px;flex-wrap:wrap;padding:11px 9px}.legend small{width:100%;margin:0}.editorial-grid{grid-template-columns:1fr;gap:10px}.editorial-grid article{min-height:290px}.honours{grid-column:auto}.honours img{width:65px}footer{padding:17px 0;flex-wrap:wrap;font-size:6px}footer small{width:100%}}
 @media(max-width:390px){.cover h1{font-size:51px}.cover-copy{max-width:90%}.table-head,.table-row{grid-template-columns:27px minmax(112px,1fr) 40px 28px 72px;padding:0 6px}.team b{font-size:7px}.classification{font-size:5px}.division-tabs{gap:9px}.division-tabs button span{font-size:6px}}
+
+
+/* LPDP — identidad editorial de cancha */
+:root{--bg:#07111c;--panel:#101f2c;--panel2:#172d3d;--line:#344858;--text:#fff8e9;--muted:#a4a7a2;--gold:#f0ad28;--gold-pale:#ffe0a0;--green:#69c69a;--red:#e07869}
+body{background:#07111c}
+.lpdp-app{background:radial-gradient(ellipse at 78% 8%,#23394a 0,transparent 31%),linear-gradient(135deg,#07111c 0%,#0c1b28 58%,#101e28 100%)}
+.sidebar{background:linear-gradient(180deg,#0c1d2b,#07131e 72%);border-right:2px solid #b77a20}
+.brand-lockup{border-bottom:1px solid #53606a;padding-bottom:24px}
+.brand-lockup b{font-size:28px;letter-spacing:1px}
+.sidebar-label{color:#d59a36}
+.nav-item{height:45px;font-size:11px;border-left:2px solid transparent}
+.nav-item.active{background:linear-gradient(90deg,#49351b,#182b39 78%);border-left-color:#f0ad28;color:#ffe3a8}
+.nav-item:hover{background:#1a3040}
+.nav-marker{display:none}
+.sidebar-season{background:repeating-linear-gradient(135deg,#182b38 0 8px,#1d3240 8px 16px);border:1px solid #8c6428}
+.topbar{background:#091724;border-bottom:2px solid #b77a20}
+.breadcrumb{font-size:10px;color:#fff2d7}
+.top-meta b{background:#f0ad28;color:#111b23;border:0}
+.page-content{max-width:1600px}
+.edition-line{height:43px;border-bottom:1px solid #65717a}
+.edition-line b{background:#f0ad28;color:#101a22;padding:6px 10px;letter-spacing:1.4px}
+.standings-section{padding:31px 0 38px}
+.section-heading{padding:0 0 15px;border-bottom:3px solid #f0ad28;position:relative}
+.section-heading:after{content:"LPDP / 27";position:absolute;right:0;top:-8px;font-family:'Barlow Condensed';font-size:54px;font-weight:900;color:#ffffff0b;letter-spacing:2px;pointer-events:none}
+.section-heading h2{font-size:clamp(44px,5vw,66px);letter-spacing:-1px;text-transform:uppercase;text-shadow:3px 3px 0 #0008}
+.section-heading h2 em{color:#f0ad28}
+.section-heading .overline{color:#f0ad28}
+.issue-number{background:#172b39;color:#d6c8ad;padding:8px 11px;border:1px solid #435361}
+.division-tabs{gap:0;border-bottom:2px solid #435361;margin-top:7px}
+.division-tabs button{padding:13px 20px 14px;background:#102332;border-right:1px solid #344858;font-size:20px}
+.division-tabs button:first-child{border-left:1px solid #344858}
+.division-tabs button span{font-size:9px}
+.division-tabs button.chosen{background:#f0ad28;color:#111b23}
+.division-tabs button.chosen:after{display:none}
+.division-tabs button.chosen:first-letter{color:#111b23}
+.division-tabs small{padding:0 10px 0 0;color:#f0ad28}
+.standings-table{background:#0c1b27;border:1px solid #344858;border-top:0;box-shadow:0 18px 40px #0005}
+.table-head{height:43px;background:#203747;color:#f0c77e;font-size:8px}
+.table-row{min-height:70px;border-bottom:1px solid #2a3e4d;background:linear-gradient(90deg,#102332,#0d1c28)}
+.table-row:nth-child(odd){background:linear-gradient(90deg,#142a39,#0e1d29)}
+.table-row:hover{background:#294052;transform:translateX(3px)}
+.position{font-size:24px;color:#c2a36a}
+.team-crest{width:36px;height:41px;background:linear-gradient(145deg,#f0ad28,#9a5b17);color:#14202a;font-size:12px;box-shadow:0 3px 8px #0006}
+.team b{font-family:'Barlow Condensed';font-size:16px;letter-spacing:1px;color:#fff8e9}
+.team small{font-size:9px;color:#b2b7b7;letter-spacing:.2px}
+.points{font-size:31px;color:#ffe0a0}
+.points small{font-size:8px;color:#d3b77f}
+.played{font-size:21px;color:#e5e0d4}
+.table-row.promotion{background:linear-gradient(90deg,#173b35,#10252d 70%)}
+.table-row.relegation{background:linear-gradient(90deg,#452a2b,#17212a 70%)}
+.table-row.promotion:before,.table-row.relegation:before{width:6px}
+.classification{font-size:8px;letter-spacing:1px}
+.legend{background:#172b39;color:#e0d3b9;padding:15px 19px}
+.legend small{color:#9eaaa9}
+.cover{margin-top:30px;border:1px solid #354b5a;border-top:4px solid #f0ad28;min-height:280px;background:linear-gradient(110deg,#102333,#182e3d 58%,#091a27)}
+.cover h1{font-size:clamp(70px,9vw,118px);text-shadow:4px 5px 0 #0008}
+.cover h1 em{color:#f0ad28}
+.cover-mark{margin-right:7%;padding:18px;background:#f0ad28;clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);filter:drop-shadow(0 12px 15px #0009)}
+.cover-mark img{width:clamp(125px,14vw,175px)}
+.cover-mark span{color:#152331}
+.headline-strip{background:#f0ad28;color:#15202a;border:0;height:43px}
+.headline-strip b,.headline-strip small{color:#15202a}
+.quick-facts{background:#0d1d29;padding:20px 18px 23px;border:1px solid #344858;border-top:0}
+.quick-facts>div{border-color:#3c4c55}
+.quick-facts small{color:#d1a24c}
+.quick-facts b{font-size:34px}
+.quick-facts b i{color:#f0ad28}
+.editorial-grid article{background:linear-gradient(150deg,#172c3a,#0b1b27);border:1px solid #3b4e5b;border-top:3px solid #b77a20;box-shadow:0 12px 25px #0003}
+.card-top{color:#f0ad28}
+.editorial-grid h3{font-size:42px}
+.event-placeholder{background:repeating-linear-gradient(135deg,#1a3443 0 10px,#142a38 10px 20px);border:1px solid #a87528}
+.points-guide b{color:#f0ad28}
+footer{border-top:2px solid #b77a20;color:#b2a68f}
+@media(max-width:760px){
+ .section-heading{align-items:flex-start;gap:10px;flex-direction:column}
+ .section-heading:after{font-size:38px;top:0}
+ .division-tabs{gap:0;flex-wrap:wrap}
+ .division-tabs button{padding:12px 9px;font-size:17px}
+ .division-tabs button span{font-size:7px}
+ .division-tabs small{padding:10px 0;margin-left:auto}
+ .table-head,.table-row{grid-template-columns:32px minmax(118px,1fr) 45px 30px 78px;padding:0 7px}
+ .table-row{min-height:65px}
+ .team-crest{width:27px;height:32px;font-size:9px}
+ .team b{font-size:9px;letter-spacing:.3px}
+ .team small{font-size:7px}
+ .points{font-size:23px}
+ .classification{font-size:5px;letter-spacing:0}
+ .cover-mark{background:#f0ad28;padding:9px;right:-9px;opacity:.8}
+ .cover-mark img{width:115px}
+ .quick-facts{padding:17px 10px}
+}
