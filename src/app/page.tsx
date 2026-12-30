@@ -36,7 +36,19 @@ const chicanas = [
 ];
 const getTournament = () => {
   const now = new Date();
-  return { name: now.getMonth() < 6 ? "APERTURA" : "CLAUSURA", year: now.getFullYear(), period: now.getMonth() < 6 ? `1 DE ENERO — 30 DE JUNIO DE ${now.getFullYear()}` : `1 DE JULIO — 31 DE DICIEMBRE DE ${now.getFullYear()}` };
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  // Durante diciembre de 2026 ya anunciamos el Apertura 2027.
+  const isPreLaunch = year === 2026 && month === 11;
+  const tournamentYear = isPreLaunch ? 2027 : year;
+  const isApertura = isPreLaunch || month < 6;
+  return {
+    name: isApertura ? "APERTURA" : "CLAUSURA",
+    year: tournamentYear,
+    period: isApertura
+      ? `1 DE ENERO — 30 DE JUNIO DE ${tournamentYear}`
+      : `1 DE JULIO — 31 DE DICIEMBRE DE ${tournamentYear}`
+  };
 };
 const historicalFacts = [
   { year: "2011", title: "River y un descenso histórico", text: "River perdió la Promoción ante Belgrano y descendió por primera vez en su historia. Volvió a Primera en 2012.", tag: "RIVER PLATE" },
@@ -65,6 +77,7 @@ export default function Home() {
     <section className="main-column">
       <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span><b>LPDP</b></div></header>
       <div className="page-content">
+        <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
           <div className="section-heading"><div><div className="overline">01 <span/> EL CAMPEONATO</div><h2>LA TABLA <em>DE POSICIONES</em></h2></div><span className="issue-number">TABLA OFICIAL / {tournament.name} {tournament.year}</span></div>
