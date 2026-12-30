@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowDownRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, MessageCircle, Shield, Trophy, Utensils, Users, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Shield, Trophy, Utensils, Users, X } from "lucide-react";
 
 const primera = [
   { pos: "01", name: "LOS DEL FUEGO", alias: "La vieja escuela", pts: 28, played: 9, status: "stable" },
@@ -21,19 +21,10 @@ const nav = [
   { label: "Fechas", icon: CalendarDays },
   { label: "Historia", icon: History },
   { label: "Estadísticas", icon: ChartNoAxesCombined },
-  { label: "Folklore", icon: MessageCircle },
+  { label: "Noticias", icon: Newspaper },
   { label: "Mi equipo", icon: Users }
 ];
 
-const chicanas = [
-  "Te fuiste a la B como River en 2011. No quemes la app.",
-  "Central ya conoce el camino: bajó en 2010 y volvió en 2013. ¿Vos cuánto pensás tardar?",
-  "Se terminó el asado de Primera. Ahora toca ganarse el fuego en la B.",
-  "No hay VAR que te salve: descenso confirmado.",
-  "La B Nacional te espera. Llevá carbón, paciencia y humildad.",
-  "¡Ascendiste! Guardá el champagne: ahora hay que mantenerse.",
-  "Volviste a Primera. Que no sea solamente para saludar."
-];
 const getTournament = () => {
   const now = new Date();
   const year = now.getFullYear();
@@ -50,33 +41,44 @@ const getTournament = () => {
       : `1 DE JULIO — 31 DE DICIEMBRE DE ${tournamentYear}`
   };
 };
-const historicalFacts = [
-  { year: "2011", title: "River y un descenso histórico", text: "River perdió la Promoción ante Belgrano y descendió por primera vez en su historia. Volvió a Primera en 2012.", tag: "RIVER PLATE" },
-  { year: "2010", title: "Central cayó en Arroyito", text: "Rosario Central perdió la Promoción ante All Boys y descendió a la B Nacional. Regresó a Primera en 2013.", tag: "ROSARIO CENTRAL" },
-  { year: "2011", title: "Belgrano quedó en la historia", text: "El Pirata cordobés superó a River en la Promoción y consiguió el ascenso a Primera.", tag: "BELGRANO" },
-  { year: "2013", title: "El Canalla volvió", text: "Rosario Central consiguió el ascenso a Primera tras tres temporadas en la B Nacional.", tag: "ROSARIO CENTRAL" }
-];
-
 function Crest({name}:{name:string}) { return <span className="team-crest">{name.split(" ").slice(0,2).map(x=>x[0]).join("")}</span>; }
 
 export default function Home() {
   const [active,setActive] = useState("Inicio");
   const [division,setDivision] = useState<"Primera"|"Segunda">("Primera");
   const [mobileOpen,setMobileOpen] = useState(false);
-  const [folkloreIndex,setFolkloreIndex] = useState(0);
+  const [news,setNews] = useState<{title:string;url:string;source:string;publishedAt:string}[]>([]);
+  const [newsLoading,setNewsLoading] = useState(true);
+  const [newsError,setNewsError] = useState(false);
+  useEffect(()=>{
+    let alive = true;
+    const loadNews = async () => {
+      try {
+        const response = await fetch("/api/news", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudieron cargar las noticias");
+        const data = await response.json();
+        if (alive) { setNews(data.items ?? []); setNewsError(false); }
+      } catch { if (alive) setNewsError(true); }
+      finally { if (alive) setNewsLoading(false); }
+    };
+    loadNews();
+    const interval = setInterval(loadNews, 5 * 60 * 1000);
+    return () => { alive = false; clearInterval(interval); };
+  },[]);
   const tournament = getTournament();
   const rows = division === "Primera" ? primera : segunda;
   return <main className="lpdp-app">
     <aside className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}>
       <a className="brand-lockup" href="#" onClick={()=>setActive("Inicio")}><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Escudo LPDP" width={62} height={70} priority/><span><small>LIGA PROFESIONAL</small><b>DE PEÑAS</b><i>TEMPORADA {tournament.year}</i></span></a>
       <div className="sidebar-label">COMPETENCIA</div>
-      <nav>{nav.map(item=>{const Icon=item.icon;return <button key={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>{setActive(item.label);setMobileOpen(false);if(item.label==="Folklore") document.getElementById("folklore")?.scrollIntoView({behavior:"smooth"})}}><Icon size={17}/>{item.label}{active===item.label&&<span className="nav-marker"/>}</button>})}</nav>
+      <nav>{nav.map(item=>{const Icon=item.icon;return <button key={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>{setActive(item.label);setMobileOpen(false);if(item.label==="Noticias") document.getElementById("news")?.scrollIntoView({behavior:"smooth"})}}><Icon size={17}/>{item.label}{active===item.label&&<span className="nav-marker"/>}</button>})}</nav>
       <div className="sidebar-bottom"><div className="sidebar-label">GESTIÓN</div><button className="nav-item"><Shield size={17}/>Administración</button><div className="sidebar-season"><span>TORNEO ACTUAL</span><b>{tournament.name} <em>{tournament.year}</em></b><small><i/> Inscripciones y calendario</small></div><div className="sidebar-foot"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={27} height={31}/><span>EL FUEGO NOS UNE</span></div></div>
     </aside>
     {mobileOpen&&<button className="backdrop" onClick={()=>setMobileOpen(false)} aria-label="Cerrar menú"/>}
     <section className="main-column">
       <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span><b>LPDP</b></div></header>
       <div className="page-content">
+        <div className="preview-banner"><span>VISTA PREVIA</span> · SITIO EN DESARROLLO · REGISTRO DE PARTICIPANTES DESHABILITADO</div>
         <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
@@ -91,18 +93,13 @@ export default function Home() {
           <article className="rules"><div className="card-top"><span>04 / REGLAMENTO</span><Shield size={17}/></div><div className="overline">EL SISTEMA DE PUNTOS</div><h3>CADA PUNTO<br/>HACE <em>HISTORIA.</em></h3><p>La tabla se define con compromiso, presencia y ese punto extra para quien se pone al frente de la parrilla.</p><div className="points-guide"><b>+3</b><span>ASISTENCIA COMPLETA</span><b>+1</b><span>ASISTENCIA PARCIAL</span><b>+1</b><span>POR COCINAR</span></div><button onClick={()=>setActive("Historia")}>CONOCER LA LIGA <ChevronRight size={15}/></button></article>
           <article className="honours"><div className="card-top"><span>05 / PALMARÉS</span><Trophy size={17}/></div><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={90} height={102}/><div className="overline">UNA HISTORIA POR ESCRIBIR</div><h3>EL PRÓXIMO<br/><em>CAMPEÓN.</em></h3><p>El primer nombre que quedará grabado en la historia de la LPDP.</p><button onClick={()=>setActive("Historia")}>VER PALMARÉS <ChevronRight size={15}/></button></article>
         </section>
-        <section className="folklore-section" id="folklore">
-          <div className="section-heading"><div><div className="overline">06 <span/> EL ARCHIVO DEL FÚTBOL</div><h2>FOLKLORE <em>ARGENTO.</em></h2></div><span className="issue-number">CHICANAS · HISTORIA · PASIÓN</span></div>
-          <div className="folklore-feature">
-            <div className="folklore-kicker"><MessageCircle size={16}/> LA CHICANA DEL MOMENTO</div>
-            <p>“{chicanas[folkloreIndex]}”</p>
-            <button onClick={()=>setFolkloreIndex((folkloreIndex+1)%chicanas.length)}>OTRA CHICANA <ChevronRight size={15}/></button>
-          </div>
-          <div className="history-heading"><span>ARCHIVO HISTÓRICO</span><small>DATOS REALES DEL FÚTBOL ARGENTINO</small></div>
-          <div className="history-grid">{historicalFacts.map((fact)=><article className="history-card" key={fact.year+fact.title}><span>{fact.year} / {fact.tag}</span><h3>{fact.title}</h3><p>{fact.text}</p></article>)}</div>
-          <p className="folklore-note">El folklore se disfruta con datos ciertos: las cargadas son humor, la historia se respeta.</p>
+        <section className="news-section" id="news">
+          <div className="section-heading"><div><div className="overline">06 <span/> EL FÚTBOL, AL DÍA</div><h2>NOTICIAS <em>ARGENTINAS.</em></h2></div><span className="issue-number">ACTUALIZACIÓN AUTOMÁTICA · CADA 5 MINUTOS</span></div>
+          <div className="news-toolbar"><span><i/> ÚLTIMAS NOVEDADES DE DISTINTOS MEDIOS</span><small>10 NOTICIAS · FUENTES EXTERNAS</small></div>
+          {newsLoading && news.length===0 ? <div className="news-state">CARGANDO LAS ÚLTIMAS NOTICIAS...</div> : news.length===0 ? <div className="news-state">{newsError ? "NO SE PUDIERON ACTUALIZAR LAS NOTICIAS. VOLVÉ A INTENTAR EN UNOS MINUTOS." : "NO HAY NOTICIAS DISPONIBLES EN ESTE MOMENTO."}</div> : <div className="news-grid">{news.slice(0,10).map((item,index)=><a className="news-card" href={item.url} target="_blank" rel="noopener noreferrer" key={item.url}><span className="news-number">{String(index+1).padStart(2,"0")}</span><div className="news-copy"><span className="news-source">{item.source || "FÚTBOL ARGENTINO"} · {item.publishedAt ? new Date(item.publishedAt).toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "ÚLTIMA HORA"}</span><h3>{item.title}</h3><span className="news-read">LEER NOTA <ChevronRight size={14}/></span></div></a>)}</div>}
+          <p className="news-disclaimer">Titulares recopilados automáticamente desde medios y fuentes deportivas. Cada enlace abre la publicación original. La disponibilidad depende de los sitios de origen.</p>
         </section>
-        <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>INTERFAZ DE DEMOSTRACIÓN · DATOS NO OFICIALES</small></footer>
+        <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>VISTA PREVIA · REGISTRO DESHABILITADO · DATOS DE TABLA ILUSTRATIVOS</small></footer>
       </div>
     </section>
   </main>;
