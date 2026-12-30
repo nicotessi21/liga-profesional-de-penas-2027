@@ -317,3 +317,17 @@
 .score-event-edit .score-event-actions{margin:2px 0 0}
 .score-event-edit .score-event-actions button{flex:1}
 @media(max-width:600px){.score-event-actions{align-items:stretch}.score-event-actions button{flex:1}}
+
+/* Historia y reglamento institucional */
+.history-section{margin:34px 0 26px;padding:24px;background:linear-gradient(145deg,#10283a,#0a1c2a);border:1px solid var(--line)}
+.history-intro{max-width:760px;margin:4px 0 20px;color:#a6b6c0;font-size:11px;line-height:1.8}
+.history-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.history-grid article{padding:17px;background:#0a1d2b;border:1px solid #294457}
+.history-grid article>span{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.2px}
+.history-grid article>b{display:block;margin:12px 0;color:var(--text);font-family:'Barlow Condensed';font-size:27px;line-height:1.05}
+.history-grid article>p{margin:0;color:#91a5b3;font-size:9px;line-height:1.7}
+.history-motto{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:15px;background:#162f40;border-left:3px solid var(--gold)}
+.history-motto>span{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.2px}
+.history-motto>b{color:var(--text);font-family:'Barlow Condensed';font-size:20px}
+.history-motto>small{margin-left:auto;color:#8297a6;font-size:7px;letter-spacing:1px}
+@media(max-width:760px){.history-section{padding:15px}.history-grid{grid-template-columns:1fr}.history-motto>small{width:100%;margin-left:0}}
