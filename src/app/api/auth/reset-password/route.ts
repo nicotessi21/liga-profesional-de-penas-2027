@@ -33,12 +33,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "El enlace no es válido o venció. Solicitá uno nuevo." }, { status: 400 });
     }
 
+    const { data: consumed, error: consumeError } = await admin.from("account_email_tokens")
+      .update({ consumed_at: new Date().toISOString() }).eq("id", record.id).is("consumed_at", null).select("id").maybeSingle();
+    if (consumeError) throw consumeError;
+    if (!consumed) return NextResponse.json({ error: "El enlace ya fue utilizado o venció. Solicitá uno nuevo." }, { status: 400 });
+
     const { error: updateError } = await admin.auth.admin.updateUserById(record.profile_id, { password });
     if (updateError) throw updateError;
-
-    const { error: consumeError } = await admin.from("account_email_tokens")
-      .update({ consumed_at: new Date().toISOString() }).eq("id", record.id).is("consumed_at", null);
-    if (consumeError) throw consumeError;
 
     return NextResponse.json({ ok: true });
   } catch {
