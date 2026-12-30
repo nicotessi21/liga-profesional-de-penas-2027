@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dniHash, dniLoginEmail, normalizeDni } from "@/lib/dni-identity";
+import { createHash, randomBytes } from "node:crypto";
+import { sendLpdpEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
 type RegistrationBody = {
   dni?: unknown;
+  recoveryEmail?: unknown;
   password?: unknown;
   confirmPassword?: unknown;
   firstName?: unknown;
@@ -96,6 +99,7 @@ export async function POST(request: Request) {
 
   const dni = normalizeDni(body.dni);
   const password = typeof body.password === "string" ? body.password : "";
+  const recoveryEmail = cleanText(body.recoveryEmail, 254).toLowerCase();
   const confirmPassword = typeof body.confirmPassword === "string" ? body.confirmPassword : "";
   const firstName = cleanText(body.firstName, 80);
   const lastName = cleanText(body.lastName, 80);
@@ -111,9 +115,9 @@ export async function POST(request: Request) {
   const shieldStyle = allowedStyles.includes(body.shieldStyle as ShieldStyle) ? body.shieldStyle as ShieldStyle : "vertical-stripes";
   const shieldSymbol = allowedSymbols.includes(body.shieldSymbol as ShieldSymbol) ? body.shieldSymbol as ShieldSymbol : "flame";
 
-  if (!dni || !firstName || !lastName || !teamName) {
+  if (!dni || !firstName || !lastName || !teamName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recoveryEmail)) {
     return NextResponse.json(
-      { error: "Completá un DNI válido, nombre, apellido y nombre de equipo." },
+      { error: "Completá un DNI válido, nombre, apellido, nombre de equipo y un correo válido." },
       { status: 400 }
     );
   }
@@ -165,6 +169,8 @@ export async function POST(request: Request) {
       first_name: firstName,
       last_name: lastName,
       display_name: `${firstName} ${lastName}`,
+      recovery_email: recoveryEmail,
+      recovery_email_verified_at: null,
     });
 
     if (profileError) {
@@ -191,18 +197,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No se pudo crear el equipo. Intentá nuevamente." }, { status: 500 });
     }
 
-    const supabase = await createServerClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    const { error: tokenError } = await admin.from("account_email_tokens").insert({
+      profile_id: userId,
+      token_hash: tokenHash,
+      purpose: "verify_email",
+      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    });
 
-    if (signInError) {
+    if (tokenError) {
       await admin.auth.admin.deleteUser(userId);
-      return NextResponse.json(
-        { error: "La cuenta no pudo iniciar sesión automáticamente. Ingresá con tus datos." },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "No se pudo preparar la verificación del correo." }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true });
+    const verifyUrl = `${process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin}/verificar-correo?token=${rawToken}`;
+    try {
+      await sendLpdpEmail(
+        recoveryEmail,
+        "Verificá tu correo de recuperación - LPDP",
+        `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>¡Bienvenido a la LPDP!</h2><p>Para activar tu correo de recuperación, confirmá que tenés acceso a esta dirección.</p><p><a href="${verifyUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">VERIFICAR MI CORREO</a></p><p>Este enlace vence en 24 horas. Si no solicitaste esta cuenta, ignorá este mensaje.</p></div>`
+      );
+    } catch {
+      await admin.from("account_email_tokens").delete().eq("profile_id", userId);
+      await admin.auth.admin.deleteUser(userId);
+      return NextResponse.json({ error: "No se pudo enviar el correo de verificación. Intentá más tarde." }, { status: 503 });
+    }
+
+    return NextResponse.json({ ok: true, verificationRequired: true });
   } catch {
     return NextResponse.json({ error: "Ocurrió un error al procesar el registro. Intentá nuevamente." }, { status: 500 });
   }
