@@ -30,6 +30,8 @@ export default function AdministrationPage() {
   const [error, setError] = useState("");
   const [roleError, setRoleError] = useState("");
   const [notice, setNotice] = useState("");
+  const [closingTournament, setClosingTournament] = useState(false);
+  const [closureError, setClosureError] = useState("");
 
   async function loadRoles() {
     setRolesLoading(true);
@@ -91,6 +93,29 @@ export default function AdministrationPage() {
     } finally {
       setBusyId("");
     }
+  }
+
+  async function closeCurrentTournament() {
+    const now = new Date();
+    const preLaunch = now.getFullYear() === 2026 && now.getMonth() === 11;
+    const tournamentYear = preLaunch ? 2027 : now.getFullYear();
+    const tournamentName = preLaunch || now.getMonth() < 6 ? "APERTURA" : "CLAUSURA";
+    const label = `${tournamentName} ${tournamentYear}`;
+    if (!window.confirm(`ATENCIÓN: vas a cerrar definitivamente ${label}. Se ascenderán las tres primeras peñas de B Nacional y descenderán las tres últimas de Primera A. Esta operación no se puede repetir. ¿Continuar?`)) return;
+    setClosingTournament(true); setClosureError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/league", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "close_tournament", tournamentYear, tournamentName }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo cerrar el torneo.");
+      window.alert(`${label} cerrado. Se registraron ${result.closure?.movements ?? 6} movimientos de división.`);
+      window.location.reload();
+    } catch (err) {
+      setClosureError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
+    } finally { setClosingTournament(false); }
   }
 
   useEffect(() => { void load(); }, []);
@@ -164,6 +189,17 @@ export default function AdministrationPage() {
             </div>
           ) : <p className="admin-note">La gestión de roles está reservada al superadministrador.</p>}
         </section>
+
+        {isSuperAdmin ? (
+          <section className="admin-section">
+            <div className="admin-section-title"><div><span>03 / DEFINICIÓN DE TEMPORADA</span><h2>CIERRE <em>DEL TORNEO.</em></h2></div><small>ACCIÓN IRREVERSIBLE · SOLO SUPERADMIN</small></div>
+            <p className="admin-note">Al finalizar cada semestre, esta operación registra los movimientos históricos, asciende a las tres mejores peñas de B Nacional y desciende a las tres últimas de Primera A. El sistema impide cerrar antes de la fecha final o repetir un cierre.</p>
+            {closureError ? <div className="admin-error"><AlertCircle size={17}/><span>{closureError}</span></div> : null}
+            <button className="admin-role-action revoke" type="button" onClick={() => void closeCurrentTournament()} disabled={closingTournament}>
+              {closingTournament ? "CERRANDO TORNEO..." : "CERRAR TORNEO Y APLICAR ASCENSOS / DESCENSOS"}
+            </button>
+          </section>
+        ) : null}
 
         <ScoringManager />
       </div>
