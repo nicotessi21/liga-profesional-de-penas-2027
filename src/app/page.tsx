@@ -50,6 +50,7 @@ export default function Home() {
   const [news,setNews] = useState<{title:string;url:string;source:string;publishedAt:string}[]>([]);
   const [newsLoading,setNewsLoading] = useState(true);
   const [newsError,setNewsError] = useState(false);
+  const [activeNewsIndex,setActiveNewsIndex] = useState(0);
   useEffect(()=>{
     let alive = true;
     const loadNews = async () => {
@@ -65,6 +66,11 @@ export default function Home() {
     const interval = setInterval(loadNews, 5 * 60 * 1000);
     return () => { alive = false; clearInterval(interval); };
   },[]);
+  useEffect(()=>{
+    if (news.length < 2) return;
+    const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),3000);
+    return ()=>clearInterval(timer);
+  },[news.length]);
   const tournament = getTournament();
   const rows = division === "Primera" ? primera : segunda;
   return <main className="lpdp-app">
@@ -96,7 +102,7 @@ export default function Home() {
         <section className="news-section" id="news">
           <div className="section-heading"><div><div className="overline">06 <span/> EL FÚTBOL, AL DÍA</div><h2>NOTICIAS <em>ARGENTINAS.</em></h2></div><span className="issue-number">ACTUALIZACIÓN AUTOMÁTICA · CADA 5 MINUTOS</span></div>
           <div className="news-toolbar"><span><i/> ÚLTIMAS NOVEDADES DE DISTINTOS MEDIOS</span><small>10 NOTICIAS · FUENTES EXTERNAS</small></div>
-          {newsLoading && news.length===0 ? <div className="news-state">CARGANDO LAS ÚLTIMAS NOTICIAS...</div> : news.length===0 ? <div className="news-state">{newsError ? "NO SE PUDIERON ACTUALIZAR LAS NOTICIAS. VOLVÉ A INTENTAR EN UNOS MINUTOS." : "NO HAY NOTICIAS DISPONIBLES EN ESTE MOMENTO."}</div> : <div className="news-grid">{news.slice(0,10).map((item,index)=><a className="news-card" href={item.url} target="_blank" rel="noopener noreferrer" key={item.url}><span className="news-number">{String(index+1).padStart(2,"0")}</span><div className="news-copy"><span className="news-source">{item.source || "FÚTBOL ARGENTINO"} · {item.publishedAt ? new Date(item.publishedAt).toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "ÚLTIMA HORA"}</span><h3>{item.title}</h3><span className="news-read">LEER NOTA <ChevronRight size={14}/></span></div></a>)}</div>}
+          {newsLoading && news.length===0 ? <div className="news-state">CARGANDO LAS ÚLTIMAS NOTICIAS...</div> : news.length===0 ? <div className="news-state">{newsError ? "NO SE PUDIERON ACTUALIZAR LAS NOTICIAS. VOLVÉ A INTENTAR EN UNOS MINUTOS." : "NO HAY NOTICIAS DISPONIBLES EN ESTE MOMENTO."}</div> : <><a className="news-card news-featured" href={news[activeNewsIndex]?.url} target="_blank" rel="noopener noreferrer" key={news[activeNewsIndex]?.url}><span className="news-number">{String(activeNewsIndex+1).padStart(2,"0")}</span><div className="news-copy"><span className="news-source">{news[activeNewsIndex]?.source || "FÚTBOL ARGENTINO"} · {news[activeNewsIndex]?.publishedAt ? new Date(news[activeNewsIndex].publishedAt).toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "ÚLTIMA HORA"}</span><h3>{news[activeNewsIndex]?.title}</h3><span className="news-read">LEER NOTA <ChevronRight size={14}/></span></div></a><div className="news-dots" aria-label="Seleccionar noticia">{news.slice(0,10).map((item,index)=><button key={item.url} type="button" className={index===activeNewsIndex?"active":""} onClick={()=>setActiveNewsIndex(index)} aria-label={`Ver noticia ${index+1}`} aria-current={index===activeNewsIndex?"true":undefined}/>)}</div></>}
           <p className="news-disclaimer">Titulares recopilados automáticamente desde medios y fuentes deportivas. Cada enlace abre la publicación original. La disponibilidad depende de los sitios de origen.</p>
         </section>
         <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>VISTA PREVIA · REGISTRO DESHABILITADO · DATOS DE TABLA ILUSTRATIVOS</small></footer>
