@@ -55,7 +55,7 @@ begin
   if p_tournament_year < 2027 or p_tournament_year > 2100 then
     raise exception 'Año de torneo inválido.';
   end if;
-  if v_name not in ('APERTURA', 'CLAUSURA') then
+  if v_name is null or v_name not in ('APERTURA', 'CLAUSURA') then
     raise exception 'Torneo inválido.';
   end if;
 
