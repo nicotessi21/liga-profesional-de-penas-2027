@@ -1,0 +1,106 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const runtime = "nodejs";
+
+async function authorize() {
+  const session = await createClient();
+  const { data: { user }, error } = await session.auth.getUser();
+  if (error || !user) return { response: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }) };
+  const admin = createAdminClient();
+  const { data: role, error: roleError } = await admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle();
+  if (roleError) return { response: NextResponse.json({ error: "No se pudo comprobar el permiso." }, { status: 500 }) };
+  if (!role || !["admin", "super_admin"].includes(role.role)) return { response: NextResponse.json({ error: "No tenés permisos administrativos." }, { status: 403 }) };
+  return { admin, userId: user.id };
+}
+
+export async function GET() {
+  try {
+    const access = await authorize();
+    if (access.response) return access.response;
+    const { admin } = access;
+    const [{ data: events, error: eventsError }, { data: teams, error: teamsError }, { data: attendance, error: attendanceError }] = await Promise.all([
+      admin.from("events").select("id,event_number,name,event_date,location,host,menu,description,status,created_at").order("event_date", { ascending: false }),
+      admin.from("teams").select("id,name,nickname,division").eq("status", "active").order("name"),
+      admin.from("attendance").select("id,event_id,team_id,status,cooked,points,notes,recorded_at"),
+    ]);
+    if (eventsError || teamsError || attendanceError) throw eventsError || teamsError || attendanceError;
+    return NextResponse.json({ events: events ?? [], teams: teams ?? [], attendance: attendance ?? [] });
+  } catch (error) {
+    console.error("Admin league GET:", error);
+    return NextResponse.json({ error: "No se pudo cargar la gestión de juntadas." }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const access = await authorize();
+    if (access.response) return access.response;
+    const body = await request.json().catch(() => null);
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const eventDate = typeof body?.eventDate === "string" ? body.eventDate : "";
+    if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
+    const { admin, userId } = access;
+    const { data: lastEvent, error: numberError } = await admin.from("events").select("event_number").not("event_number", "is", null).order("event_number", { ascending: false }).limit(1).maybeSingle();
+    if (numberError) throw numberError;
+    const record = {
+      event_number: (lastEvent?.event_number ?? 0) + 1,
+      name,
+      event_date: eventDate,
+      location: typeof body.location === "string" ? body.location.trim().slice(0, 160) || null : null,
+      host: typeof body.host === "string" ? body.host.trim().slice(0, 120) || null : null,
+      menu: typeof body.menu === "string" ? body.menu.trim().slice(0, 300) || null : null,
+      description: typeof body.description === "string" ? body.description.trim().slice(0, 1000) || null : null,
+      status: "upcoming",
+      created_by: userId,
+    };
+    const { data: event, error } = await admin.from("events").insert(record).select().single();
+    if (error) throw error;
+    await admin.from("audit_logs").insert({ actor_id: userId, action: "create", entity_type: "event", entity_id: event.id, new_data: event });
+    return NextResponse.json({ event });
+  } catch (error) {
+    console.error("Admin league POST:", error);
+    return NextResponse.json({ error: "No se pudo crear la juntada." }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const access = await authorize();
+    if (access.response) return access.response;
+    const body = await request.json().catch(() => null);
+    const eventId = typeof body?.eventId === "string" ? body.eventId : "";
+    const teamId = typeof body?.teamId === "string" ? body.teamId : "";
+    const status = body?.status;
+    const cooked = body?.cooked === true;
+    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
+      return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
+    }
+    const { admin, userId } = access;
+    const { data: oldRecord, error: oldError } = await admin.from("attendance").select("*").eq("event_id", eventId).eq("team_id", teamId).maybeSingle();
+    if (oldError) throw oldError;
+    const { data: saved, error } = await admin.from("attendance").upsert({
+      event_id: eventId,
+      team_id: teamId,
+      status,
+      cooked: status === "absence" ? false : cooked,
+      recorded_by: userId,
+      recorded_at: new Date().toISOString(),
+    }, { onConflict: "event_id,team_id" }).select().single();
+    if (error) throw error;
+    const { error: auditError } = await admin.from("audit_logs").insert({
+      actor_id: userId,
+      action: oldRecord ? "update" : "create",
+      entity_type: "attendance",
+      entity_id: saved.id,
+      old_data: oldRecord,
+      new_data: saved,
+    });
+    if (auditError) throw auditError;
+    return NextResponse.json({ attendance: saved });
+  } catch (error) {
+    console.error("Admin league PATCH:", error);
+    return NextResponse.json({ error: "No se pudo guardar la asistencia. Revisá que la migración de puntos esté aplicada." }, { status: 500 });
+  }
+}
