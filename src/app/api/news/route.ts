@@ -52,9 +52,24 @@ export async function GET() {
     const key = item.title.toLocaleLowerCase("es").replace(/[^a-z0-9]+/g, "");
     if (!unique.has(key)) unique.set(key, item);
   }
-  const items = [...unique.values()]
-    .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
-    .slice(0, 10);
+  const candidates = [...unique.values()]
+    .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
+  const items: typeof candidates = [];
+  const usedSources = new Set<string>();
+  for (const item of candidates) {
+    const source = item.source.toLocaleLowerCase("es");
+    if (source && !usedSources.has(source)) {
+      items.push(item);
+      usedSources.add(source);
+    }
+    if (items.length === 10) break;
+  }
+  if (items.length < 10) {
+    for (const item of candidates) {
+      if (!items.some(existing => existing.url === item.url)) items.push(item);
+      if (items.length === 10) break;
+    }
+  }
   return NextResponse.json({ items, updatedAt: new Date().toISOString() }, {
     headers: { "Cache-Control": "s-maxage=300, stale-while-revalidate=600" }
   });
