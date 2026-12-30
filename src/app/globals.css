@@ -91,3 +91,15 @@
 .news-disclaimer{margin:12px 0 0;color:#718899;font-size:8px;line-height:1.6}
 .news-state{padding:30px 18px;text-align:center;border:1px dashed #40596c;background:#0c2030;color:#a8b7c1;font-size:8px;letter-spacing:1.2px}
 @media(max-width:760px){.preview-banner{font-size:6px;letter-spacing:.7px;flex-wrap:wrap;gap:4px}.news-section{padding:28px 0}.news-grid{grid-template-columns:1fr}.news-card{min-height:110px;padding:13px}.news-copy h3{font-size:19px}.news-toolbar{gap:8px}.news-toolbar small{font-size:6px;text-align:right}}
+
+
+/* Titular rotativo: una noticia visible y navegación por puntos */
+.news-grid{display:block}
+.news-featured{width:100%;min-height:145px;grid-template-columns:58px 1fr;align-items:center;padding:22px 24px}
+.news-featured .news-number{font-size:36px}
+.news-featured .news-copy h3{font-size:clamp(22px,3vw,31px);max-width:1000px;line-height:1.12;margin:12px 0 15px}
+.news-dots{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 0 3px}
+.news-dots button{width:8px;height:8px;min-width:8px;padding:0;border:0;border-radius:50%;background:#536b7d;opacity:.8;transition:all .2s}
+.news-dots button:hover{background:var(--gold-pale);opacity:1}
+.news-dots button.active{width:23px;border-radius:8px;background:var(--gold);opacity:1}
+@media(max-width:760px){.news-featured{min-height:130px;grid-template-columns:39px 1fr;padding:17px 14px;gap:10px}.news-featured .news-number{font-size:27px}.news-featured .news-copy h3{font-size:22px;margin:9px 0 12px}.news-dots{gap:8px;padding-top:13px}}
