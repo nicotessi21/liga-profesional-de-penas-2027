@@ -231,3 +231,37 @@
 .admin-role-action:disabled{opacity:.45;cursor:not-allowed}
 .admin-role-table{min-width:700px}
 @media(max-width:760px){.admin-role-manager{padding:13px}.admin-role-heading{align-items:flex-start;flex-direction:column}.admin-role-heading .admin-refresh{align-self:flex-start}.admin-role-heading h3{font-size:22px}}
+
+/* Gestión de juntadas y puntajes LPDP */
+.score-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:13px;margin:18px 0 25px}
+.score-panel{padding:19px;background:linear-gradient(145deg,#10283a,#0a1c2a);border:1px solid var(--line)}
+.score-panel-title{display:flex;align-items:center;gap:9px;margin-bottom:16px;color:var(--gold)}
+.score-panel-title h3,.score-list-heading h3{margin:0;color:var(--text);font-family:'Barlow Condensed';font-size:23px}
+.score-form{display:grid;gap:12px}
+.score-form label,.score-event-picker label{display:grid;gap:6px;color:#91a4b1;font-size:7px;font-weight:900;letter-spacing:1px}
+.score-form input,.score-form textarea,.score-event-picker select,.score-select{width:100%;min-width:0;padding:10px;background:#071a28;border:1px solid #30495c;color:var(--text);outline:none;font:500 10px 'DM Sans';letter-spacing:0}
+.score-form input{height:39px}.score-form textarea{resize:vertical}
+.score-form input:focus,.score-form textarea:focus,.score-event-picker select:focus,.score-select:focus{border-color:var(--gold)}
+.score-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score-primary{height:42px;background:var(--gold);border:1px solid #f0c54d;color:#17202a;font-size:8px;font-weight:900;letter-spacing:1px}
+.score-primary:disabled{opacity:.5}
+.score-rules>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #243b4c}
+.score-rules>div b{min-width:55px;color:var(--gold-pale);font-family:'Barlow Condensed';font-size:19px}
+.score-rules>div span{font-size:9px;color:#c4d0d7}
+.score-rules p{margin:14px 0 0;color:#8ea1ae;font-size:8px;line-height:1.6}
+.score-message{margin:12px 0}
+.score-list-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 13px}
+.score-list-heading>div>span,.score-event-picker>label{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.2px}
+.score-event-picker{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;padding:14px;margin-bottom:12px;background:#0c2030;border:1px solid var(--line)}
+.score-event-picker label{width:min(540px,100%)}
+.score-event-picker select{height:40px}
+.score-event-picker>span{color:#8195a4;font-size:8px;text-align:right}
+.score-table{min-width:850px}
+.score-table td{vertical-align:middle}
+.score-select{max-width:190px;padding:8px}
+.score-cook{display:inline-flex;align-items:center;gap:7px;color:var(--gold-pale);font-size:8px}
+.score-cook input{accent-color:var(--gold);width:15px;height:15px}
+.score-cook input:disabled{opacity:.35}
+.score-points{display:inline-grid;place-items:center;min-width:27px;height:27px;border:1px solid #806724;color:var(--gold-pale);font-family:'Barlow Condensed';font-size:17px}
+.score-table td small{display:block;margin-top:3px;color:#8297a6;font-size:7px}
+@media(max-width:760px){.score-layout{grid-template-columns:1fr}.score-form-grid{grid-template-columns:1fr}.score-event-picker{align-items:stretch;flex-direction:column}.score-event-picker>span{text-align:left}.score-list-heading{align-items:flex-start}.score-panel{padding:14px}}
