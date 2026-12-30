@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dniHash, dniLoginEmail, normalizeDni } from "@/lib/dni-identity";
 import { createHash, randomBytes } from "node:crypto";
