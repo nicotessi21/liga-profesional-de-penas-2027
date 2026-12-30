@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   const shieldStyle = allowedStyles.includes(body.shieldStyle as ShieldStyle) ? body.shieldStyle as ShieldStyle : "vertical-stripes";
   const shieldSymbol = allowedSymbols.includes(body.shieldSymbol as ShieldSymbol) ? body.shieldSymbol as ShieldSymbol : "flame";
 
-  if (!dni || !firstName || !lastName || !teamName || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(recoveryEmail)) {
+  if (!dni || !firstName || !lastName || !teamName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
     return NextResponse.json(
       { error: "Completá un DNI válido, nombre, apellido, nombre de equipo y un correo válido." },
       { status: 400 }
