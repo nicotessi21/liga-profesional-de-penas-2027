@@ -146,7 +146,7 @@ export default function AccesoPage() {
                       shieldStyle === "horizontal-stripes" ? `repeating-linear-gradient(180deg, ${primaryColor} 0 18%, ${secondaryColor} 18% 36%)` :
                       shieldStyle === "center-band" ? `linear-gradient(90deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65% 100%)` :
                       shieldStyle === "chevron" ? `linear-gradient(135deg, ${primaryColor} 0 50%, ${secondaryColor} 50% 100%)` :
-                      shieldStyle === "cross" ? `linear-gradient(90deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65%), linear-gradient(180deg, transparent 0 35%, ${secondaryColor} 35% 65%, transparent 65%)` :
+                      shieldStyle === "cross" ? `linear-gradient(180deg, transparent 0 35%, ${secondaryColor} 35% 65%, transparent 65%), linear-gradient(90deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65%)` :
                       shieldStyle === "quarters" ? `conic-gradient(${primaryColor} 0 25%, ${secondaryColor} 0 50%, ${primaryColor} 0 75%, ${secondaryColor} 0)` :
                       `linear-gradient(90deg, ${primaryColor} 50%, ${secondaryColor} 50%)`,
                     color: "#FFFFFF",
