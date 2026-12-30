@@ -24,8 +24,8 @@ const segunda = [
 ];
 const nav = [
   { label: "Inicio", icon: Flame },
-  { label: "Primera División", icon: Trophy },
-  { label: "Segunda División", icon: Shield },
+  { label: "Primera A", icon: Trophy },
+  { label: "B Nacional", icon: Shield },
   { label: "Fechas", icon: CalendarDays },
   { label: "Historia", icon: History },
   { label: "Estadísticas", icon: ChartNoAxesCombined },
@@ -47,16 +47,16 @@ export default function Home() {
     </aside>
     {mobileOpen&&<button className="backdrop" onClick={()=>setMobileOpen(false)} aria-label="Cerrar menú"/>}
     <section className="main-column">
-      <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(true)} aria-label="Abrir menú"><Menu/></button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · 2027</span><b>LPDP</b></div></header>
+      <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · 2027</span><b>LPDP</b></div></header>
       <div className="page-content">
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>APERTURA 2027</b><span className="status"><i/> TEMPORADA POR COMENZAR</span></div>
         <section className="standings-section" id="standings">
           <div className="section-heading"><div><div className="overline">01 <span/> EL CAMPEONATO</div><h2>LA TABLA <em>DE POSICIONES</em></h2></div><span className="issue-number">TABLA OFICIAL / APERTURA 2027</span></div>
-          <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA DIVISIÓN</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>SEGUNDA DIVISIÓN</span></button><small>DATOS ILUSTRATIVOS · DEMO</small></div>
+          <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA A</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>B NACIONAL</span></button><small>DATOS ILUSTRATIVOS · DEMO</small></div>
           <div className="standings-table"><div className="table-head"><span>POS.</span><span>ESCUDO / PEÑA</span><span>PTS</span><span>J</span><span>CLASIFICACIÓN</span></div>{rows.map((team,i)=><div className={"table-row "+(team.status==="up"?"promotion":team.status==="down"?"relegation":"")} key={team.name}><span className="position">{team.pos}</span><span className="team"><Crest name={team.name}/><span><b>{team.name}</b><small>{team.alias}</small></span></span><b className="points">{team.pts}<small>PTS</small></b><span className="played">{team.played}</span><span className="classification">{team.status==="up"?<><ArrowUpRight/> ZONA DE ASCENSO</>:team.status==="down"?<><ArrowDownRight/> ZONA DE DESCENSO</>:<i>—</i>}</span></div>)}<div className="legend"><span><i className="up-key"/> ASCENSO</span><span><i className="down-key"/> DESCENSO</span><small>Las posiciones se actualizarán con resultados oficiales.</small></div></div>
         </section>
         <div className="headline-strip"><span>COMPETENCIA</span><b>·</b><span>COMUNIDAD</span><b>·</b><span>TRADICIÓN</span><b>·</b><span>PASIÓN</span><small>EDICIÓN 01 / 2027</small></div>
-        <section className="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA / SEGUNDA</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">A CONFIRMAR</b></div></section>
+        <section className="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA A / B NACIONAL</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">A CONFIRMAR</b></div></section>
         <section className="editorial-grid">
           <article className="agenda"><div className="card-top"><span>03 / AGENDA OFICIAL</span><CalendarDays size={17}/></div><div className="overline">PRÓXIMO ENCUENTRO</div><h3>LA PRÓXIMA<br/><em>JUNTADA.</em></h3><div className="event-placeholder"><Flame size={32}/><b>FECHA A CONFIRMAR</b></div><div className="event-meta"><span><MapPin/> Lugar a confirmar</span><span><Utensils/> Menú a confirmar</span><span><Clock3/> Horario a confirmar</span></div><button onClick={()=>setActive("Fechas")}>VER CALENDARIO <ChevronRight size={15}/></button></article>
           <article className="rules"><div className="card-top"><span>04 / REGLAMENTO</span><Shield size={17}/></div><div className="overline">EL SISTEMA DE PUNTOS</div><h3>CADA PUNTO<br/>HACE <em>HISTORIA.</em></h3><p>La tabla se define con compromiso, presencia y ese punto extra para quien se pone al frente de la parrilla.</p><div className="points-guide"><b>+3</b><span>ASISTENCIA COMPLETA</span><b>+1</b><span>ASISTENCIA PARCIAL</span><b>+1</b><span>POR COCINAR</span></div><button onClick={()=>setActive("Historia")}>CONOCER LA LIGA <ChevronRight size={15}/></button></article>
