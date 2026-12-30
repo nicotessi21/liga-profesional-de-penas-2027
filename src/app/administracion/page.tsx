@@ -97,9 +97,11 @@ export default function AdministrationPage() {
 
   async function closeCurrentTournament() {
     const now = new Date();
-    const preLaunch = now.getFullYear() === 2026 && now.getMonth() === 11;
-    const tournamentYear = preLaunch ? 2027 : now.getFullYear();
-    const tournamentName = preLaunch || now.getMonth() < 6 ? "APERTURA" : "CLAUSURA";
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const preLaunch = year === 2026 && month === 11;
+    const tournamentYear = preLaunch ? 2027 : month < 6 ? year - 1 : year;
+    const tournamentName = preLaunch ? "APERTURA" : month < 6 ? "CLAUSURA" : month < 11 ? "APERTURA" : "CLAUSURA";
     const label = `${tournamentName} ${tournamentYear}`;
     if (!window.confirm(`ATENCIÓN: vas a cerrar definitivamente ${label}. Se ascenderán las tres primeras peñas de B Nacional y descenderán las tres últimas de Primera A. Esta operación no se puede repetir. ¿Continuar?`)) return;
     setClosingTournament(true); setClosureError(""); setNotice("");
