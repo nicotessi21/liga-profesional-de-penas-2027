@@ -5,9 +5,9 @@ export const metadata: Metadata = {
   title: "LPDP | Liga Profesional de Peñas",
   description: "La liga de las peñas. Competencia, comunidad y pasión.",
   icons: {
-    icon: "/lpdp-crest.svg",
-    shortcut: "/lpdp-crest.svg",
-    apple: "/lpdp-crest.svg"
+    icon: "/Gemini_Generated_Image_2f0cb617e8b3c8c7.png",
+    shortcut: "/Gemini_Generated_Image_2f0cb617e8b3c8c7.png",
+    apple: "/Gemini_Generated_Image_2f0cb617e8b3c8c7.png"
   }
 };
 
