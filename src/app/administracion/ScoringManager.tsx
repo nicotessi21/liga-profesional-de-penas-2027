@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, ClipboardList, RefreshCw, Save, ChefHat } from "lucide-react";
 
-type EventItem = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; status: string };
+type EventItem = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type Team = { id: string; name: string; nickname: string | null; division: string };
 type Attendance = { id: string; event_id: string; team_id: string; status: "complete" | "partial" | "absence"; cooked: boolean; points: number };
 type Draft = { status: "complete" | "partial" | "absence"; cooked: boolean };
@@ -25,6 +25,14 @@ export default function ScoringManager() {
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [editingEvent, setEditingEvent] = useState(false);
+  const [eventName, setEventName] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [eventLocation, setEventLocation] = useState("");
+  const [eventHost, setEventHost] = useState("");
+  const [eventMenu, setEventMenu] = useState("");
+  const [eventDescription, setEventDescription] = useState("");
+  const [eventSaving, setEventSaving] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -75,6 +83,53 @@ export default function ScoringManager() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
     } finally { setCreating(false); }
+  }
+
+  function beginEventEdit(event: EventItem) {
+    setEventName(event.name);
+    setEventDate(event.event_date);
+    setEventLocation(event.location || "");
+    setEventHost(event.host || "");
+    setEventMenu(event.menu || "");
+    setEventDescription(event.description || "");
+    setEditingEvent(true);
+  }
+
+  async function saveEventEdit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!selectedEvent) return;
+    setEventSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/league", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_event", eventId: selectedEvent.id, name: eventName, eventDate, location: eventLocation, host: eventHost, menu: eventMenu, description: eventDescription }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo actualizar la juntada.");
+      setEvents(current => current.map(item => item.id === result.event.id ? result.event : item));
+      setEditingEvent(false);
+      setNotice("Juntada actualizada correctamente.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
+    } finally { setEventSaving(false); }
+  }
+
+  async function cancelEvent() {
+    if (!selectedEvent || !window.confirm("¿Cancelar esta juntada? Se conservarán los registros de asistencia, pero dejará de aparecer en el calendario público.")) return;
+    setEventSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/league", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cancel_event", eventId: selectedEvent.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo cancelar la juntada.");
+      setEvents(current => current.map(item => item.id === result.event.id ? result.event : item));
+      setEditingEvent(false);
+      setNotice("Juntada cancelada. El historial y las asistencias se conservaron.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
+    } finally { setEventSaving(false); }
   }
 
   async function saveAttendance(teamId: string) {
@@ -138,11 +193,19 @@ export default function ScoringManager() {
       {loading ? <div className="admin-empty">CARGANDO JUNTADAS Y PEÑAS...</div> : events.length === 0 ? <div className="admin-empty">TODAVÍA NO HAY JUNTADAS. CREÁ LA PRIMERA ARRIBA.</div> : (
         <>
           <div className="score-event-picker">
-            <label>SELECCIONAR JUNTADA<select value={selected} onChange={e => { setSelected(e.target.value); setDrafts({}); }}>
+            <label>SELECCIONAR JUNTADA<select value={selected} onChange={e => { setSelected(e.target.value); setDrafts({}); setEditingEvent(false); }}>
               {events.map(event => <option key={event.id} value={event.id}>#{event.event_number ?? "—"} · {event.name} · {new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR")}</option>)}
             </select></label>
             {selectedEvent ? <span>{selectedEvent.location || "Lugar a confirmar"} · {currentRecords.length} peñas con registro · {total} puntos asignados</span> : null}
           </div>
+          {selectedEvent && selectedEvent.status !== "cancelled" ? <div className="score-event-actions"><button type="button" className="admin-refresh" onClick={() => editingEvent ? setEditingEvent(false) : beginEventEdit(selectedEvent)}>{editingEvent ? "CERRAR EDICIÓN" : "EDITAR JUNTADA"}</button><button type="button" className="admin-role-action revoke" onClick={() => void cancelEvent()} disabled={eventSaving}>{eventSaving ? "PROCESANDO..." : "CANCELAR JUNTADA"}</button></div> : selectedEvent ? <div className="admin-error">JUNTADA CANCELADA · SE CONSERVA EL HISTORIAL DE ASISTENCIAS.</div> : null}
+          {editingEvent && selectedEvent ? <form className="score-form score-event-edit" onSubmit={saveEventEdit}>
+            <label>Nombre<input required maxLength={120} value={eventName} onChange={e=>setEventName(e.target.value)}/></label>
+            <div className="score-form-grid"><label>Fecha<input type="date" required value={eventDate} onChange={e=>setEventDate(e.target.value)}/></label><label>Lugar<input value={eventLocation} onChange={e=>setEventLocation(e.target.value)}/></label></div>
+            <div className="score-form-grid"><label>Anfitrión<input value={eventHost} onChange={e=>setEventHost(e.target.value)}/></label><label>Menú<input value={eventMenu} onChange={e=>setEventMenu(e.target.value)}/></label></div>
+            <label>Descripción<textarea rows={2} value={eventDescription} onChange={e=>setEventDescription(e.target.value)}/></label>
+            <div className="score-event-actions"><button className="score-primary" disabled={eventSaving}>{eventSaving ? "GUARDANDO..." : "GUARDAR CAMBIOS"}</button><button type="button" className="admin-refresh" onClick={()=>setEditingEvent(false)}>DESCARTAR</button></div>
+          </form> : null}
           {teams.length ? <div className="admin-table-wrap"><table className="admin-table score-table">
             <thead><tr><th>PEÑA</th><th>DIVISIÓN</th><th>ASISTENCIA</th><th>COCINÓ</th><th>PUNTOS</th><th>ACCIÓN</th></tr></thead>
             <tbody>{teams.map(team => {
