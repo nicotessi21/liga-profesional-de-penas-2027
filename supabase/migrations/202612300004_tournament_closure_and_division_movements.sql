@@ -78,7 +78,7 @@ begin
     v_end := make_date(p_tournament_year, 12, 31);
   end if;
 
-  if (now() at time zone 'America/Argentina/Buenos_Aires')::date < v_end then
+  if (now() at time zone 'America/Argentina/Buenos_Aires')::date <= v_end then
     raise exception 'El torneo todavía no terminó.';
   end if;
 
