@@ -218,3 +218,16 @@
 .admin-error svg{flex-shrink:0}
 .nav-item:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){.admin-content{padding:30px 0 50px}.admin-heading{align-items:flex-start;flex-direction:column}.admin-refresh{align-self:flex-end}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:22px 0 34px}.admin-metrics article{min-height:112px;padding:14px}.admin-section-title>small{display:none}.admin-admin-list{grid-template-columns:1fr}.admin-admin-list span{font-size:6px}.admin-topbar{height:58px;font-size:6px}}
+
+
+/* Gestión de autoridades desde superadministración */
+.admin-role-manager{margin-top:24px;padding:19px;background:#0b1e2d;border:1px solid #385166}
+.admin-role-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.admin-role-heading>div>span{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.4px}
+.admin-role-heading h3{font-family:'Barlow Condensed';font-size:25px;margin:6px 0 0}
+.admin-role-success{margin:12px 0;padding:11px 13px;background:#153729;border:1px solid #376d58;color:#a7e2bf;font-size:9px}
+.admin-role-action{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;background:#d4a017;border:1px solid #f0c54d;color:#17202a;font-size:7px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.admin-role-action.revoke{background:#382327;border-color:#8e4545;color:#ffd4d1}
+.admin-role-action:disabled{opacity:.45;cursor:not-allowed}
+.admin-role-table{min-width:700px}
+@media(max-width:760px){.admin-role-manager{padding:13px}.admin-role-heading{align-items:flex-start;flex-direction:column}.admin-role-heading .admin-refresh{align-self:flex-start}.admin-role-heading h3{font-size:22px}}
