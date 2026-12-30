@@ -82,14 +82,14 @@ export default function AccesoPage() {
             {mode === "register" && (
               <>
                 <div className="access-form-grid">
-                  <label>NOMBRE<input value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Tu nombre" autoComplete="given-name" required disabled /></label>
-                  <label>APELLIDO<input value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Tu apellido" autoComplete="family-name" required disabled /></label>
+                  <label>NOMBRE<input value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Tu nombre" autoComplete="given-name" required /></label>
+                  <label>APELLIDO<input value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Tu apellido" autoComplete="family-name" required /></label>
                 </div>
-                <label>NOMBRE DE LA PEÑA<input value={teamName} onChange={e=>setTeamName(e.target.value)} placeholder="Ej. Los del Fuego" required disabled /></label>
-                <label>APODO / LEMA (OPCIONAL)<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Ej. Siempre al punto" disabled /></label>
+                <label>NOMBRE DE LA PEÑA<input value={teamName} onChange={e=>setTeamName(e.target.value)} placeholder="Ej. Los del Fuego" required /></label>
+                <label>APODO / LEMA (OPCIONAL)<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Ej. Siempre al punto" /></label>
                 <div className="access-color-row">
-                  <label>COLOR PRINCIPAL<input type="color" value={primaryColor} onChange={e=>setPrimaryColor(e.target.value)} disabled /></label>
-                  <label>COLOR SECUNDARIO<input type="color" value={secondaryColor} onChange={e=>setSecondaryColor(e.target.value)} disabled /></label>
+                  <label>COLOR PRINCIPAL<input type="color" value={primaryColor} onChange={e=>setPrimaryColor(e.target.value)} /></label>
+                  <label>COLOR SECUNDARIO<input type="color" value={secondaryColor} onChange={e=>setSecondaryColor(e.target.value)} /></label>
                   <div className="access-crest-preview" style={{background:primaryColor,color:secondaryColor,borderColor:secondaryColor}}><span>{(teamName.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("") || "LP").toUpperCase()}</span></div>
                 </div>
               </>
