@@ -48,7 +48,7 @@ export default function AccesoPage() {
   const [busy, setBusy] = useState(false);
 
   const initials = useMemo(
-    () => (teamName.trim().split(/\\s+/).slice(0, 2).map((word) => word[0]).join("") || "LP").toUpperCase(),
+    () => (teamName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "LP").toUpperCase(),
     [teamName]
   );
 
