@@ -51,6 +51,8 @@ export default function Home() {
   const [newsLoading,setNewsLoading] = useState(true);
   const [newsError,setNewsError] = useState(false);
   const [activeNewsIndex,setActiveNewsIndex] = useState(0);
+  const [account,setAccount] = useState<{firstName:string;teamName:string|null;role:string}|null>(null);
+  const [accountChecked,setAccountChecked] = useState(false);
   useEffect(()=>{
     let alive = true;
     const loadNews = async () => {
@@ -67,6 +69,19 @@ export default function Home() {
     return () => { alive = false; clearInterval(interval); };
   },[]);
   useEffect(()=>{
+    let alive = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async response => response.ok ? response.json() : null)
+      .then(data => { if (alive && data?.authenticated) setAccount({ firstName: data.profile.firstName, teamName: data.team?.name ?? null, role: data.role }); })
+      .catch(()=>{})
+      .finally(()=>{ if (alive) setAccountChecked(true); });
+    return ()=>{ alive = false; };
+  },[]);
+  const logout = async () => {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (response.ok) window.location.reload();
+  };
+  useEffect(()=>{
     if (news.length < 2) return;
     const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),7000);
     return ()=>clearInterval(timer);
@@ -82,7 +97,7 @@ export default function Home() {
     </aside>
     {mobileOpen&&<button className="backdrop" onClick={()=>setMobileOpen(false)} aria-label="Cerrar menú"/>}
     <section className="main-column">
-      <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span><a className="home-access-link" href="/acceso">INGRESAR <span>↗</span></a><b>LPDP</b></div></header>
+      <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span>{account ? <><span className="home-access-link">{account.teamName || account.firstName}</span><button className="home-access-link" type="button" onClick={logout}>CERRAR SESIÓN</button></> : <a className="home-access-link" href="/acceso">{accountChecked ? "INGRESAR" : "CUENTA"} <span>↗</span></a>}<b>LPDP</b></div></header>
       <div className="page-content">
         <div className="preview-banner"><span>VISTA PREVIA</span> · SITIO EN DESARROLLO · REGISTRO DE PARTICIPANTES DESHABILITADO</div>
         <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
