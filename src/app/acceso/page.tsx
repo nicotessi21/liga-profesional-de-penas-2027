@@ -6,16 +6,25 @@ import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, Flame, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 
 type Mode = "login" | "register";
-type ShieldShape = "classic" | "round" | "diamond";
-type ShieldStyle = "split" | "diagonal" | "solid";
-type ShieldSymbol = "flame" | "star" | "grill" | "ball" | "crown";
+type ShieldShape = "classic" | "round" | "diamond" | "square" | "oval" | "hexagon" | "triangle" | "pennant";
+type ShieldStyle = "split" | "diagonal" | "solid" | "vertical-stripes" | "horizontal-band" | "horizontal-stripes" | "chevron" | "cross" | "quarters" | "center-band";
+type ShieldSymbol = "flame" | "star" | "grill" | "ball" | "crown" | "trophy" | "laurel" | "lightning" | "skull" | "fist" | "eagle" | "monogram";
 
 const symbols: Record<ShieldSymbol, string> = {
-  flame: "🔥",
-  star: "★",
-  grill: "♨",
-  ball: "⚽",
-  crown: "♛",
+  flame: "🔥", star: "★", grill: "♨", ball: "⚽", crown: "♛",
+  trophy: "🏆", laurel: "❧", lightning: "⚡", skull: "☠",
+  fist: "✊", eagle: "🦅", monogram: "AB",
+};
+
+const shapeClips: Record<ShieldShape, string> = {
+  classic: "polygon(8% 0, 92% 0, 92% 68%, 50% 100%, 8% 68%)",
+  round: "circle(50%)",
+  diamond: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+  square: "inset(0 round 5px)",
+  oval: "ellipse(50% 50% at 50% 50%)",
+  hexagon: "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)",
+  triangle: "polygon(50% 0, 100% 100%, 0 100%)",
+  pennant: "polygon(5% 0, 95% 0, 95% 65%, 50% 100%, 5% 65%)",
 };
 
 export default function AccesoPage() {
@@ -32,7 +41,7 @@ export default function AccesoPage() {
   const [primaryColor, setPrimaryColor] = useState("#E63946");
   const [secondaryColor, setSecondaryColor] = useState("#14213D");
   const [shieldShape, setShieldShape] = useState<ShieldShape>("classic");
-  const [shieldStyle, setShieldStyle] = useState<ShieldStyle>("split");
+  const [shieldStyle, setShieldStyle] = useState<ShieldStyle>("vertical-stripes");
   const [shieldSymbol, setShieldSymbol] = useState<ShieldSymbol>("flame");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,22 +124,38 @@ export default function AccesoPage() {
                 <label>LEMA (OPCIONAL)<input value={motto} onChange={e=>setMotto(e.target.value)} placeholder="Ej. Siempre al punto" maxLength={160} /></label>
                 <div className="access-card-heading"><span className="access-eyebrow">DISEÑÁ TU ESCUDO</span></div>
                 <div className="access-form-grid">
-                  <label>FORMA<select value={shieldShape} onChange={e=>setShieldShape(e.target.value as ShieldShape)}><option value="classic">Clásico</option><option value="round">Circular</option><option value="diamond">Diamante</option></select></label>
-                  <label>ESTILO<select value={shieldStyle} onChange={e=>setShieldStyle(e.target.value as ShieldStyle)}><option value="split">Dos mitades</option><option value="diagonal">Diagonal</option><option value="solid">Color pleno</option></select></label>
+                  <label>FORMA<select value={shieldShape} onChange={e=>setShieldShape(e.target.value as ShieldShape)}>
+                    <option value="classic">Escudo clásico</option><option value="round">Circular</option><option value="diamond">Diamante</option><option value="square">Cuadrado</option><option value="oval">Ovalado</option><option value="hexagon">Hexagonal</option><option value="triangle">Triangular</option><option value="pennant">Estandarte</option>
+                  </select></label>
+                  <label>DISEÑO DE FRANJAS<select value={shieldStyle} onChange={e=>setShieldStyle(e.target.value as ShieldStyle)}>
+                    <option value="vertical-stripes">Franjas verticales</option><option value="horizontal-band">Una franja horizontal</option><option value="horizontal-stripes">Franjas horizontales</option><option value="split">Dos mitades verticales</option><option value="center-band">Banda central vertical</option><option value="diagonal">Corte diagonal</option><option value="chevron">V / Chevron</option><option value="cross">Cruz</option><option value="quarters">Cuatro cuarteles</option><option value="solid">Color pleno</option>
+                  </select></label>
                 </div>
-                <label>SÍMBOLO<select value={shieldSymbol} onChange={e=>setShieldSymbol(e.target.value as ShieldSymbol)}><option value="flame">🔥 Fuego</option><option value="star">★ Estrella</option><option value="grill">♨ Parrilla</option><option value="ball">⚽ Fútbol</option><option value="crown">♛ Corona</option></select></label>
+                <label>SÍMBOLO O INSIGNIA<select value={shieldSymbol} onChange={e=>setShieldSymbol(e.target.value as ShieldSymbol)}>
+                  <option value="flame">🔥 Llama</option><option value="star">★ Estrella</option><option value="trophy">🏆 Copa / Trofeo</option><option value="laurel">❧ Laurel</option><option value="lightning">⚡ Rayo</option><option value="skull">☠ Calavera</option><option value="fist">✊ Puño</option><option value="eagle">🦅 Águila</option><option value="crown">♛ Corona</option><option value="ball">⚽ Pelota</option><option value="grill">♨ Parrilla</option><option value="monogram">AB Siglas de la peña</option>
+                </select></label>
                 <div className="access-color-row">
                   <label>COLOR PRINCIPAL<input type="color" value={primaryColor} onChange={e=>setPrimaryColor(e.target.value)} /></label>
                   <label>COLOR SECUNDARIO<input type="color" value={secondaryColor} onChange={e=>setSecondaryColor(e.target.value)} /></label>
                   <div className="access-crest-preview" style={{
-                    background: shieldStyle === "solid" ? primaryColor : shieldStyle === "diagonal" ? `linear-gradient(135deg, ${primaryColor} 50%, ${secondaryColor} 50%)` : `linear-gradient(90deg, ${primaryColor} 50%, ${secondaryColor} 50%)`,
+                    background:
+                      shieldStyle === "solid" ? primaryColor :
+                      shieldStyle === "diagonal" ? `linear-gradient(135deg, ${primaryColor} 50%, ${secondaryColor} 50%)` :
+                      shieldStyle === "vertical-stripes" ? `repeating-linear-gradient(90deg, ${primaryColor} 0 18%, ${secondaryColor} 18% 36%)` :
+                      shieldStyle === "horizontal-band" ? `linear-gradient(180deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65% 100%)` :
+                      shieldStyle === "horizontal-stripes" ? `repeating-linear-gradient(180deg, ${primaryColor} 0 18%, ${secondaryColor} 18% 36%)` :
+                      shieldStyle === "center-band" ? `linear-gradient(90deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65% 100%)` :
+                      shieldStyle === "chevron" ? `linear-gradient(135deg, ${primaryColor} 0 50%, ${secondaryColor} 50% 100%)` :
+                      shieldStyle === "cross" ? `linear-gradient(90deg, ${primaryColor} 0 35%, ${secondaryColor} 35% 65%, ${primaryColor} 65%), linear-gradient(180deg, transparent 0 35%, ${secondaryColor} 35% 65%, transparent 65%)` :
+                      shieldStyle === "quarters" ? `conic-gradient(${primaryColor} 0 25%, ${secondaryColor} 0 50%, ${primaryColor} 0 75%, ${secondaryColor} 0)` :
+                      `linear-gradient(90deg, ${primaryColor} 50%, ${secondaryColor} 50%)`,
                     color: "#FFFFFF",
                     borderColor: "#FFFFFF",
-                    clipPath: shieldShape === "round" ? "circle(50%)" : shieldShape === "diamond" ? "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)" : "polygon(8% 0, 92% 0, 92% 68%, 50% 100%, 8% 68%)",
-                    borderRadius: shieldShape === "round" ? "50%" : "0",
+                    clipPath: shapeClips[shieldShape],
+                    borderRadius: shieldShape === "round" || shieldShape === "oval" ? "50%" : "0",
                   }}>
-                    <span style={{textShadow:"0 1px 5px #000"}}>{symbols[shieldSymbol]}</span>
-                    <small>{initials}</small>
+                    <span style={{textShadow:"0 1px 5px #000"}}>{shieldSymbol === "monogram" ? initials : symbols[shieldSymbol]}</span>
+                    {shieldSymbol !== "monogram" && <small>{initials}</small>}
                   </div>
                 </div>
               </>
