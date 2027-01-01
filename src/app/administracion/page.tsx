@@ -135,7 +135,9 @@ export default function AdministrationPage() {
     } finally { setClosingTournament(false); }
   }
 
-  useEffect(() => { void load(); }, []);\n\n  const closableTournament = getClosableTournament();
+  useEffect(() => { void load(); }, []);
+
+  const closableTournament = getClosableTournament();
 
   return (
     <main className="admin-page">
