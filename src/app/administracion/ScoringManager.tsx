@@ -18,7 +18,8 @@ export default function ScoringManager() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [name, setName] = useState("");
-  const [date, setDate] = useState("");\n  const [time, setTime] = useState("20:00");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("20:00");
   const [location, setLocation] = useState("");
   const [host, setHost] = useState("");
   const [menu, setMenu] = useState("");
@@ -27,7 +28,8 @@ export default function ScoringManager() {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [editingEvent, setEditingEvent] = useState(false);
   const [eventName, setEventName] = useState("");
-  const [eventDate, setEventDate] = useState("");\n  const [eventTime, setEventTime] = useState("20:00");
+  const [eventDate, setEventDate] = useState("");
+  const [eventTime, setEventTime] = useState("20:00");
   const [eventLocation, setEventLocation] = useState("");
   const [eventHost, setEventHost] = useState("");
   const [eventMenu, setEventMenu] = useState("");
@@ -87,7 +89,8 @@ export default function ScoringManager() {
 
   function beginEventEdit(event: EventItem) {
     setEventName(event.name);
-    setEventDate(event.event_date);\n    setEventTime(event.event_time?.slice(0, 5) || "20:00");
+    setEventDate(event.event_date);
+    setEventTime(event.event_time?.slice(0, 5) || "20:00");
     setEventLocation(event.location || "");
     setEventHost(event.host || "");
     setEventMenu(event.menu || "");
