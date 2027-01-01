@@ -55,6 +55,7 @@ GitHub Actions ejecuta:
 
 - `npm run lint`
 - `npx tsc --noEmit`
+- `npm run build`
 
 ## Desarrollo y publicación
 
