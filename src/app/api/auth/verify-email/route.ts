@@ -36,7 +36,10 @@ export async function POST(request: Request) {
 
     const { error: profileError } = await admin.from("profiles")
       .update({ recovery_email_verified_at: now }).eq("id", record.profile_id);
-    if (profileError) throw profileError;
+    if (profileError) {
+      await admin.from("account_email_tokens").update({ consumed_at: null }).eq("id", record.id).eq("consumed_at", now);
+      throw profileError;
+    }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "No se pudo verificar el correo. Intentá nuevamente." }, { status: 500 });
