@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { CalendarDays, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Send, Shield, Trophy, Utensils, Users, X } from "lucide-react";
+import { CalendarDays, ChevronRight, Flame, History, Menu, Newspaper, Send, Shield, Trophy, Utensils, Users, X } from "lucide-react";
 
 type PublicEvent = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type StandingTeam = { id: string; name: string; nickname: string | null; division: string; shieldUrl: string | null; primaryColor: string | null; secondaryColor: string | null; points: number; played: number };
