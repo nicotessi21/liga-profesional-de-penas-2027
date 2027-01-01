@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     const access = await authorize();
     if (access.response) return access.response;
     const body = await request.json().catch(() => null);
-    const playedAt = typeof body?.playedAt === "string" ? new Date(body.playedAt) : new Date(NaN);
+    const playedAt = typeof body?.playedAt === "string" && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(body.playedAt) ? new Date(`${body.playedAt}:00-03:00`) : new Date(NaN);
     const whiteGoals = Number(body?.whiteGoals);
     const colorGoals = Number(body?.colorGoals);
     const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 500) || null : null;
