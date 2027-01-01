@@ -23,3 +23,11 @@ jobs:
         run: npm run lint
       - name: Check TypeScript
         run: npx tsc --noEmit
+      - name: Build Next.js
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+          DNI_AUTH_SECRET: ci-placeholder-ci-placeholder-ci-placeholder
+          NEXT_PUBLIC_SITE_URL: https://example.com
