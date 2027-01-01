@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyParticipantsAboutEvent } from "@/lib/event-email";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,7 @@ export async function GET() {
     if (access.response) return access.response;
     const admin = access.admin!;
     const [{ data: events, error: eventsError }, { data: teams, error: teamsError }, { data: attendance, error: attendanceError }] = await Promise.all([
-      admin.from("events").select("id,event_number,name,event_date,location,host,menu,description,status,created_at").order("event_date", { ascending: false }),
+      admin.from("events").select("id,event_number,name,event_date,event_time,location,host,menu,description,status,created_at").order("event_date", { ascending: false }),
       admin.from("teams").select("id,name,nickname,division").eq("status", "active").order("name"),
       admin.from("attendance").select("id,event_id,team_id,status,cooked,points,notes,recorded_at"),
     ]);
@@ -44,7 +45,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const eventDate = typeof body?.eventDate === "string" ? body.eventDate : "";
-    if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
+    const eventTime = typeof body?.eventTime === "string" ? body.eventTime : "";
+    if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(eventTime)) return NextResponse.json({ error: "Completá un nombre, fecha y hora válidos." }, { status: 400 });
     const admin = access.admin!;
     const userId = access.userId!;
     const { data: lastEvent, error: numberError } = await admin.from("events").select("event_number").not("event_number", "is", null).order("event_number", { ascending: false }).limit(1).maybeSingle();
@@ -53,6 +55,7 @@ export async function POST(request: NextRequest) {
       event_number: (lastEvent?.event_number ?? 0) + 1,
       name,
       event_date: eventDate,
+      event_time: eventTime,
       location: typeof body.location === "string" ? body.location.trim().slice(0, 160) || null : null,
       host: typeof body.host === "string" ? body.host.trim().slice(0, 120) || null : null,
       menu: typeof body.menu === "string" ? body.menu.trim().slice(0, 300) || null : null,
@@ -63,6 +66,7 @@ export async function POST(request: NextRequest) {
     const { data: event, error } = await admin.from("events").insert(record).select().single();
     if (error) throw error;
     await admin.from("audit_logs").insert({ actor_id: userId, action: "create", entity_type: "event", entity_id: event.id, new_data: event });
+    try { await notifyParticipantsAboutEvent(event, "created", process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin); } catch (emailError) { console.error("Event announcement email:", emailError); }
     return NextResponse.json({ event });
   } catch (error) {
     console.error("Admin league POST:", error);
@@ -106,14 +110,17 @@ export async function PATCH(request: NextRequest) {
         if (error) throw error;
         const { error: auditError } = await admin.from("audit_logs").insert({ actor_id: userId, action: "cancel", entity_type: "event", entity_id: eventId, old_data: oldEvent, new_data: event });
         if (auditError) throw auditError;
+        try { await notifyParticipantsAboutEvent(event, "cancelled", process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin); } catch (emailError) { console.error("Event cancellation email:", emailError); }
         return NextResponse.json({ event });
       }
       const name = typeof body.name === "string" ? body.name.trim() : "";
       const eventDate = typeof body.eventDate === "string" ? body.eventDate : "";
-      if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return NextResponse.json({ error: "Completá un nombre y una fecha válida." }, { status: 400 });
+      const eventTime = typeof body.eventTime === "string" ? body.eventTime : "";
+      if (!name || name.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(eventTime)) return NextResponse.json({ error: "Completá un nombre, fecha y hora válidos." }, { status: 400 });
       const update = {
         name,
         event_date: eventDate,
+        event_time: eventTime,
         location: typeof body.location === "string" ? body.location.trim().slice(0, 160) || null : null,
         host: typeof body.host === "string" ? body.host.trim().slice(0, 120) || null : null,
         menu: typeof body.menu === "string" ? body.menu.trim().slice(0, 300) || null : null,
@@ -123,6 +130,7 @@ export async function PATCH(request: NextRequest) {
       if (error) throw error;
       const { error: auditError } = await admin.from("audit_logs").insert({ actor_id: userId, action: "update", entity_type: "event", entity_id: eventId, old_data: oldEvent, new_data: event });
       if (auditError) throw auditError;
+      try { await notifyParticipantsAboutEvent(event, "updated", process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin); } catch (emailError) { console.error("Event update email:", emailError); }
       return NextResponse.json({ event });
     }
     const eventId = typeof body?.eventId === "string" ? body.eventId : "";

@@ -29,8 +29,7 @@ const shapeClips: Record<ShieldShape, string> = {
 
 export default function AccesoPage() {
   const [mode, setMode] = useState<Mode>("login");
-  const [dni, setDni] = useState("");
-  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -69,8 +68,8 @@ export default function AccesoPage() {
     try {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
       const payload = mode === "login"
-        ? { dni, password }
-        : { dni, password, confirmPassword, recoveryEmail, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
+        ? { email, password }
+        : { email, password, confirmPassword, firstName, lastName, teamName, nickname, motto, primaryColor, secondaryColor, shieldShape, shieldStyle, shieldSymbol };
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -111,7 +110,7 @@ export default function AccesoPage() {
           <div className="access-card-heading">
             <span className="access-eyebrow"><ShieldCheck size={14}/> ÁREA DE PARTICIPANTES</span>
             <h2>{mode === "login" ? "BIENVENIDO DE NUEVO." : "SUMATE A LA LIGA."}</h2>
-            <p>{mode === "login" ? "Ingresá con tu DNI y contraseña para continuar." : "Registrá tus datos y diseñá la identidad de tu peña."}</p>
+            <p>{mode === "login" ? "Ingresá con tu email y contraseña para continuar." : "Registrá tus datos y diseñá la identidad de tu peña."}</p>
           </div>
           <div className="access-tabs">
             <button type="button" className={mode === "login" ? "selected" : ""} onClick={() => { setMode("login"); setMessage(""); }}>INGRESAR</button>
@@ -130,7 +129,7 @@ export default function AccesoPage() {
                   <label>NOMBRE<input value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Tu nombre" autoComplete="given-name" required /></label>
                   <label>APELLIDO<input value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Tu apellido" autoComplete="family-name" required /></label>
                 </div>
-                <label>MAIL DE RECUPERACIÓN<input type="email" value={recoveryEmail} onChange={e=>setRecoveryEmail(e.target.value)} placeholder="tunombre@correo.com" autoComplete="email" maxLength={254} required /><small className="access-field-help">Es privado. Lo usaremos para verificar tu cuenta y recuperar tu contraseña.</small></label>
+                <label>EMAIL DE ACCESO<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tunombre@correo.com" autoComplete="email" maxLength={254} required /><small className="access-field-help">Te enviaremos un enlace para verificar tu dirección. También será tu usuario de ingreso.</small></label>
                 <label>NOMBRE DE LA PEÑA<input value={teamName} onChange={e=>setTeamName(e.target.value)} placeholder="Ej. Los del Fuego" maxLength={40} required /></label>
                 <label>APODO DE LA PEÑA (OPCIONAL)<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Ej. La banda del asado" maxLength={50} /></label>
                 <label>LEMA (OPCIONAL)<input value={motto} onChange={e=>setMotto(e.target.value)} placeholder="Ej. Siempre al punto" maxLength={160} /></label>
@@ -172,7 +171,7 @@ export default function AccesoPage() {
                 </div>
               </>
             )}
-            <label>DNI<input inputMode="numeric" autoComplete="username" value={dni} onChange={e=>setDni(e.target.value)} placeholder="Ingresá tu DNI" required /></label>
+            {mode === "login" && <label>EMAIL<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tunombre@correo.com" maxLength={254} required /></label>}
             <label>CONTRASEÑA
               <span className="password-wrap"><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode === "login" ? "Tu contraseña" : "Mínimo 10 caracteres"} minLength={mode === "login" ? 1 : 10} required /><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>
             </label>
