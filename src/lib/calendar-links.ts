@@ -8,7 +8,7 @@ function eventDateTime(event: CalendarEvent) {
 export function googleCalendarUrl(event: CalendarEvent) {
   const start = eventDateTime(event);
   const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-  const fmt = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z");
+  const fmt = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const details = [event.description, event.menu ? `Menú: ${event.menu}` : "", event.host ? `Anfitrión: ${event.host}` : "", "Liga Profesional de Peñas 2027"].filter(Boolean).join("\n");
   const url = new URL("https://calendar.google.com/calendar/render");
   url.searchParams.set("action", "TEMPLATE");
@@ -20,5 +20,5 @@ export function googleCalendarUrl(event: CalendarEvent) {
 }
 
 export function calendarIcsUrl(eventId: string, origin = "") {
-  return `${origin.replace(/\\/$/, "")}/api/events/calendar?id=${encodeURIComponent(eventId)}`;
+  return `${origin.replace(/\/$/, "")}/api/events/calendar?id=${encodeURIComponent(eventId)}`;
 }
