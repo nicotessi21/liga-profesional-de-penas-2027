@@ -174,7 +174,7 @@ export default function AccesoPage() {
             {message && <div className="access-message" role="alert">{message}</div>}
             <button className="access-submit" type="submit" disabled={busy}>{busy ? "PROCESANDO..." : mode === "login" ? "INGRESAR A LA LIGA" : "CREAR CUENTA"}</button>
           </form>
-          {mode === "login" && <div className="access-forgot"><Link href="/recuperar">¿OLVIDASTE TU CONTRASEÑA?</Link></div>}
+          {mode === "login" && <div className="access-forgot"><Link href="/recuperar">¿OLVIDASTE TU CONTRASEÑA?</Link><Link href="/reenviar-verificacion">¿NO TE LLEGÓ EL CORREO DE VERIFICACIÓN?</Link></div>}
           <div className="access-security"><LockKeyhole size={13}/> ACCESO PROTEGIDO · DATOS PERSONALES PRIVADOS</div>
           <div className="access-foot"><UserRound size={13}/> ¿Todavía no tenés cuenta? <button type="button" onClick={()=>{setMode(mode === "login" ? "register" : "login");setMessage("");}}>{mode === "login" ? "Conocé el registro" : "Volver al ingreso"}</button></div>
         </div>
