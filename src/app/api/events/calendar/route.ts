@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const time = (calendarEvent.event_time || "20:00").slice(0, 5);
   const start = new Date(`${calendarEvent.event_date}T${time}:00-03:00`);
   const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-  const description = [calendarEvent.description, calendarEvent.menu ? `Menú: ${calendarEvent.menu}` : "", calendarEvent.host ? `Anfitrión: ${calendarEvent.host}` : "", "Liga Profesional de Peñas 2027"].filter(Boolean).join("\\n");
+  const description = [calendarEvent.description, calendarEvent.menu ? `Menú: ${calendarEvent.menu}` : "", calendarEvent.host ? `Anfitrión: ${calendarEvent.host}` : "", "Liga Profesional de Peñas 2027"].filter(Boolean).join("\n");
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LPDP//Liga Profesional de Peñas 2027//ES",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
