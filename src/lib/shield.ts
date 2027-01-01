@@ -58,6 +58,6 @@ export function makeShieldDataUrl(
     ? `<text x="128" y="150" text-anchor="middle" font-size="70" font-family="Arial,sans-serif" font-weight="900" letter-spacing="2" fill="#FFFFFF" stroke="#111827" stroke-width="2" paint-order="stroke">${safeInitials}</text>`
     : `<text x="128" y="145" text-anchor="middle" font-size="82" font-family="Arial,sans-serif" font-weight="700" fill="#FFFFFF" stroke="#111827" stroke-width="2" paint-order="stroke">${glyphs[symbol]}</text><text x="128" y="198" text-anchor="middle" font-size="26" font-family="Arial,sans-serif" font-weight="900" letter-spacing="2" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" paint-order="stroke">${safeInitials}</text>`;
   const path = shapePaths[shape];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="crest">${path}</clipPath></defs><g clip-path="url(#crest)">${background[style]}</g><g>${path.replace(/\\/>/g, ' fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>')}${emblem}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="crest">${path}</clipPath></defs><g clip-path="url(#crest)">${background[style]}</g><g>${path.replace(/\/>/g, ' fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>')}${emblem}</g></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
