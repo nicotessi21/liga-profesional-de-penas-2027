@@ -37,8 +37,9 @@ export async function POST(request: Request) {
       const tokenHash = createHash("sha256").update(rawToken).digest("hex");
       const now = new Date().toISOString();
 
-      await admin.from("account_email_tokens").update({ consumed_at: now })
+      const { error: invalidateError } = await admin.from("account_email_tokens").update({ consumed_at: now })
         .eq("profile_id", profile.id).eq("purpose", "verify_email").is("consumed_at", null);
+      if (invalidateError) throw invalidateError;
 
       const { data: token, error: tokenError } = await admin.from("account_email_tokens").insert({
         profile_id: profile.id,
