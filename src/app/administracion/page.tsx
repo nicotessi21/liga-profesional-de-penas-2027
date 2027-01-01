@@ -21,6 +21,21 @@ type Participant = {
   blocked: boolean;
 };
 
+function getClosableTournament() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find(part => part.type === "year")?.value);
+  const month = Number(parts.find(part => part.type === "month")?.value) - 1;
+
+  // El Apertura queda habilitado desde julio; el Clausura, desde enero del año siguiente.
+  if (month >= 6 && month <= 10) return { tournamentYear: year, tournamentName: "APERTURA" as const };
+  if (month <= 5 && year >= 2028) return { tournamentYear: year - 1, tournamentName: "CLAUSURA" as const };
+  return null;
+}
+
 export default function AdministrationPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -97,12 +112,9 @@ export default function AdministrationPage() {
   }
 
   async function closeCurrentTournament() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    const preLaunch = year === 2026 && month === 11;
-    const tournamentYear = preLaunch ? 2027 : month < 6 ? year - 1 : year;
-    const tournamentName = preLaunch ? "APERTURA" : month < 6 ? "CLAUSURA" : month < 11 ? "APERTURA" : "CLAUSURA";
+    const tournament = getClosableTournament();
+    if (!tournament) return;
+    const { tournamentYear, tournamentName } = tournament;
     const label = `${tournamentName} ${tournamentYear}`;
     if (!window.confirm(`ATENCIÓN: vas a cerrar definitivamente ${label}. Se ascenderán las tres primeras peñas de B Nacional y descenderán las tres últimas de Primera A. Esta operación no se puede repetir. ¿Continuar?`)) return;
     setClosingTournament(true); setClosureError(""); setNotice("");
@@ -123,7 +135,7 @@ export default function AdministrationPage() {
     } finally { setClosingTournament(false); }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, []);\n\n  const closableTournament = getClosableTournament();
 
   return (
     <main className="admin-page">
@@ -200,8 +212,9 @@ export default function AdministrationPage() {
             <div className="admin-section-title"><div><span>03 / DEFINICIÓN DE TEMPORADA</span><h2>CIERRE <em>DEL TORNEO.</em></h2></div><small>ACCIÓN IRREVERSIBLE · SOLO SUPERADMIN</small></div>
             <p className="admin-note">Al finalizar cada semestre, esta operación registra los movimientos históricos, asciende a las tres mejores peñas de B Nacional y desciende a las tres últimas de Primera A. El sistema impide cerrar antes de la fecha final o repetir un cierre.</p>
             {closureError ? <div className="admin-error"><AlertCircle size={17}/><span>{closureError}</span></div> : null}
-            <button className="admin-role-action revoke" type="button" onClick={() => void closeCurrentTournament()} disabled={closingTournament}>
-              {closingTournament ? "CERRANDO TORNEO..." : "CERRAR TORNEO Y APLICAR ASCENSOS / DESCENSOS"}
+            {closableTournament ? <p className="admin-note">Torneo habilitado para cierre: <b>{closableTournament.tournamentName} {closableTournament.tournamentYear}</b>.</p> : <p className="admin-note">No hay un torneo habilitado para cerrar todavía. El Apertura 2027 podrá cerrarse a partir del 1 de julio de 2027.</p>}
+            <button className="admin-role-action revoke" type="button" onClick={() => void closeCurrentTournament()} disabled={closingTournament || !closableTournament}>
+              {closingTournament ? "CERRANDO TORNEO..." : closableTournament ? "CERRAR TORNEO Y APLICAR ASCENSOS / DESCENSOS" : "CIERRE NO DISPONIBLE"}
             </button>
           </section>
         ) : null}
