@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { dniHash, dniLoginEmail, normalizeDni } from "@/lib/dni-identity";
+import { randomUUID } from "node:crypto";
 import { createHash, randomBytes } from "node:crypto";
 import { sendLpdpEmail } from "@/lib/email";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
@@ -9,8 +9,7 @@ import { isShieldShape, isShieldStyle, isShieldSymbol, makeShieldDataUrl, type S
 export const runtime = "nodejs";
 
 type RegistrationBody = {
-  dni?: unknown;
-  recoveryEmail?: unknown;
+  email?: unknown;
   password?: unknown;
   confirmPassword?: unknown;
   firstName?: unknown;
@@ -60,9 +59,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
   }
 
-  const dni = normalizeDni(body.dni);
+  const email = cleanText(body.email, 254).toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
-  const recoveryEmail = cleanText(body.recoveryEmail, 254).toLowerCase();
   const confirmPassword = typeof body.confirmPassword === "string" ? body.confirmPassword : "";
   const firstName = cleanText(body.firstName, 80);
   const lastName = cleanText(body.lastName, 80);
@@ -77,7 +75,7 @@ export async function POST(request: Request) {
 
   if (!dni || !firstName || !lastName || !teamName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
     return NextResponse.json(
-      { error: "Completá un DNI válido, nombre, apellido, nombre de equipo y un correo válido." },
+      { error: "Completá un email válido, nombre, apellido y nombre de peña." },
       { status: 400 }
     );
   }
@@ -95,36 +93,19 @@ export async function POST(request: Request) {
     }
     const admin = createAdminClient();
     const { data: existingRecoveryEmail, error: recoveryEmailLookupError } = await admin
-      .from("profiles").select("id").eq("recovery_email", recoveryEmail).maybeSingle();
+      .from("profiles").select("id").eq("recovery_email", email).maybeSingle();
     if (recoveryEmailLookupError) {
       return NextResponse.json({ error: "No se pudo validar el correo de recuperación." }, { status: 500 });
     }
     if (existingRecoveryEmail) {
-      return NextResponse.json({ error: "Ese correo ya está asociado a otra cuenta. Usá una dirección diferente." }, { status: 409 });
+      return NextResponse.json({ error: "Ese email ya está asociado a otra cuenta. Iniciá sesión o usá otra dirección." }, { status: 409 });
     }
-    const hash = dniHash(dni);
-    const { data: existing, error: lookupError } = await admin
-      .from("profiles")
-      .select("id")
-      .eq("dni_hash", hash)
-      .maybeSingle();
-
-    if (lookupError) {
-      return NextResponse.json({ error: "No se pudo validar el registro. Intentá nuevamente." }, { status: 500 });
-    }
-    if (existing) {
-      return NextResponse.json(
-        { error: "No se pudo completar el registro. Revisá los datos o iniciá sesión." },
-        { status: 409 }
-      );
-    }
-
-    const email = dniLoginEmail(dni);
+    const internalEmail = `${randomUUID()}@login.lpdp.invalid`;
     const { data: created, error: createError } = await admin.auth.admin.createUser({
-      email,
+      email: internalEmail,
       password,
       email_confirm: true,
-      user_metadata: { login_method: "dni" },
+      user_metadata: { login_method: "email" },
     });
 
     if (createError || !created.user) {
@@ -137,11 +118,11 @@ export async function POST(request: Request) {
     const userId = created.user.id;
     const { error: profileError } = await admin.from("profiles").insert({
       id: userId,
-      dni_hash: hash,
+      dni_hash: null,
       first_name: firstName,
       last_name: lastName,
       display_name: `${firstName} ${lastName}`,
-      recovery_email: recoveryEmail,
+      recovery_email: email,
       recovery_email_verified_at: null,
     });
 
@@ -189,9 +170,9 @@ export async function POST(request: Request) {
     const verifyUrl = `${process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin}/verificar-correo?token=${rawToken}`;
     try {
       await sendLpdpEmail(
-        recoveryEmail,
-        "Verificá tu correo de recuperación - LPDP",
-        `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>¡Bienvenido a la LPDP!</h2><p>Para activar tu correo de recuperación, confirmá que tenés acceso a esta dirección.</p><p><a href="${verifyUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">VERIFICAR MI CORREO</a></p><p>Este enlace vence en 24 horas. Si no solicitaste esta cuenta, ignorá este mensaje.</p></div>`
+        email,
+        "Confirmá tu email de acceso - LPDP",
+        `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>¡Bienvenido a la Liga!</h2><p>Tu peña está a un paso de sumarse a la LPDP 2027. Confirmá este email para activar tu cuenta.</p><p><a href="${verifyUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">VERIFICAR MI EMAIL</a></p><p>Este enlace vence en 24 horas. Después vas a ingresar con este email y tu contraseña.</p><p>Si no solicitaste esta cuenta, ignorá este mensaje.</p></div>`
       );
     } catch {
       await rollbackRegistration(admin, userId);
