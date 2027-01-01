@@ -5,8 +5,8 @@ import { CalendarPlus, ClipboardList, RefreshCw, Save, ChefHat } from "lucide-re
 
 type EventItem = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type Team = { id: string; name: string; nickname: string | null; division: string };
-type Attendance = { id: string; event_id: string; team_id: string; status: "complete" | "partial" | "absence"; cooked: boolean; points: number };
-type Draft = { status: "complete" | "partial" | "absence"; cooked: boolean };
+type Attendance = { id: string; event_id: string; team_id: string; status: "complete" | "partial" | "absent"; cooked: boolean; points: number };
+type Draft = { status: "complete" | "partial" | "absent"; cooked: boolean };
 
 export default function ScoringManager() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -59,7 +59,7 @@ export default function ScoringManager() {
   function draftFor(teamId: string): Draft {
     if (drafts[teamId]) return drafts[teamId];
     const existing = currentRecords.find(item => item.team_id === teamId);
-    return { status: existing?.status ?? "absence", cooked: existing?.cooked ?? false };
+    return { status: existing?.status ?? "absent", cooked: existing?.cooked ?? false };
   }
 
   function updateDraft(teamId: string, patch: Partial<Draft>) {
@@ -138,7 +138,7 @@ export default function ScoringManager() {
     try {
       const response = await fetch("/api/admin/league", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventId: selected, teamId, status: draft.status, cooked: draft.status === "absence" ? false : draft.cooked }),
+        body: JSON.stringify({ eventId: selected, teamId, status: draft.status, cooked: draft.status === "absent" ? false : draft.cooked }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "No se pudo guardar.");
@@ -212,14 +212,14 @@ export default function ScoringManager() {
               const draft = draftFor(team.id);
               const saved = currentRecords.find(item => item.team_id === team.id);
               const points = draft.status === "complete" ? 3 : draft.status === "partial" ? 1 : 0;
-              const preview = points + (draft.status !== "absence" && draft.cooked ? 1 : 0);
+              const preview = points + (draft.status !== "absent" && draft.cooked ? 1 : 0);
               return <tr key={team.id}>
                 <td><b>{team.name}</b>{team.nickname ? <small>{team.nickname}</small> : null}</td>
                 <td>{team.division === "Primera" ? "Primera A" : "B Nacional"}</td>
-                <td><select className="score-select" value={draft.status} onChange={e => updateDraft(team.id, { status: e.target.value as Draft["status"], ...(e.target.value === "absence" ? { cooked: false } : {}) })}>
-                  <option value="complete">Completa · 3 pts</option><option value="partial">Parcial · 1 pt</option><option value="absence">Ausente · 0 pts</option>
+                <td><select className="score-select" value={draft.status} onChange={e => updateDraft(team.id, { status: e.target.value as Draft["status"], ...(e.target.value === "absent" ? { cooked: false } : {}) })}>
+                  <option value="complete">Completa · 3 pts</option><option value="partial">Parcial · 1 pt</option><option value="absent">Ausente · 0 pts</option>
                 </select></td>
-                <td><label className="score-cook"><input type="checkbox" checked={draft.cooked && draft.status !== "absence"} disabled={draft.status === "absence"} onChange={e => updateDraft(team.id, { cooked: e.target.checked })}/><ChefHat size={15}/></label></td>
+                <td><label className="score-cook"><input type="checkbox" checked={draft.cooked && draft.status !== "absent"} disabled={draft.status === "absent"} onChange={e => updateDraft(team.id, { cooked: e.target.checked })}/><ChefHat size={15}/></label></td>
                 <td><b className="score-points">{preview}</b>{saved ? <small>Guardado: {saved.points} pts</small> : null}</td>
                 <td><button className="admin-role-action" disabled={saving === team.id} onClick={() => void saveAttendance(team.id)}><Save size={13}/>{saving === team.id ? "GUARDANDO" : "GUARDAR"}</button></td>
               </tr>;
