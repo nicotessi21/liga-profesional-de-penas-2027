@@ -125,7 +125,7 @@ export async function PATCH(request: NextRequest) {
     const teamId = typeof body?.teamId === "string" ? body.teamId : "";
     const status = body?.status;
     const cooked = body?.cooked === true;
-    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absence"].includes(status)) {
+    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^[0-9a-f-]{36}$/i.test(teamId) || !["complete", "partial", "absent"].includes(status)) {
       return NextResponse.json({ error: "Datos de asistencia inválidos." }, { status: 400 });
     }
     const { data: targetEvent, error: targetEventError } = await admin.from("events").select("id,status").eq("id", eventId).maybeSingle();
@@ -141,7 +141,7 @@ export async function PATCH(request: NextRequest) {
       event_id: eventId,
       team_id: teamId,
       status,
-      cooked: status === "absence" ? false : cooked,
+      cooked: status === "absent" ? false : cooked,
       recorded_by: userId,
       recorded_at: new Date().toISOString(),
     }, { onConflict: "event_id,team_id" }).select().single();
