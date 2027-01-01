@@ -19,7 +19,7 @@ Plataforma para gestionar las peñas, las juntadas, las asistencias, los puntaje
 - Registro de asistencia y bonus de cocina con cálculo de puntos en la base de datos.
 - Tablas oficiales de Primera A y B Nacional.
 - Roles administrativos; solo el superadministrador puede designar administradores y cerrar torneos.
-- Cierre de Apertura y Clausura con tres ascensos y tres descensos, guardando el historial de movimientos.
+- Cierre de Apertura y Clausura con tres ascensos y tres descensos, guardando el historial de movimientos y mostrándolo en el archivo oficial de la portada.
 
 ## Variables de entorno
 
@@ -50,6 +50,7 @@ Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobr
 - `202701010008_policy_cleanup_and_admin_rpc_access.sql`: elimina políticas duplicadas y restringe las funciones administrativas.
 - `202701010009_restore_public_and_admin_read_policies.sql`: conserva la lectura pública prevista y la gestión de administradores.
 - `202701010010_separate_public_reads_from_admin_writes.sql`: separa las políticas de lectura de las de escritura para reducir solapamientos.
+- `202701010011_index_foreign_keys.sql`: agrega índices para las relaciones usadas por consultas y mantenimiento.
 
 El registro queda disponible para todos cuando `LPDP_REGISTRATION_ENABLED=true`. Cada participante crea su cuenta con DNI y contraseña, verifica su correo privado y diseña su peña. La aplicación no requiere una dirección de correo de prueba.
 
