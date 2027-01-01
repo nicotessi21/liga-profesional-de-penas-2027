@@ -9,8 +9,12 @@ async function requireSuperAdmin() {
   const { data: { user }, error } = await session.auth.getUser();
   if (error || !user) return { error: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }) };
   const admin = createAdminClient();
-  const { data: role, error: roleError } = await admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle();
-  if (roleError) return { error: NextResponse.json({ error: "No se pudo comprobar tu permiso." }, { status: 500 }) };
+  const [{ data: role, error: roleError }, { data: profile, error: profileError }] = await Promise.all([
+    admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle(),
+    admin.from("profiles").select("blocked_at").eq("id", user.id).maybeSingle(),
+  ]);
+  if (roleError || profileError || !profile) return { error: NextResponse.json({ error: "No se pudo comprobar tu permiso." }, { status: 500 }) };
+  if (profile.blocked_at) return { error: NextResponse.json({ error: "La cuenta está bloqueada." }, { status: 403 }) };
   if (role?.role !== "super_admin") return { error: NextResponse.json({ error: "Esta función es exclusiva del superadministrador." }, { status: 403 }) };
   return { admin, userId: user.id };
 }
