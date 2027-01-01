@@ -10,6 +10,9 @@ async function getOwnedTeam() {
   const { data: { user }, error } = await session.auth.getUser();
   if (error || !user) return { response: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }), admin: null, userId: null, team: null };
   const admin = createAdminClient();
+  const { data: profile, error: profileError } = await admin.from("profiles").select("blocked_at").eq("id", user.id).maybeSingle();
+  if (profileError || !profile) return { response: NextResponse.json({ error: "No se pudo validar tu cuenta." }, { status: 500 }), admin: null, userId: null, team: null };
+  if (profile.blocked_at) return { response: NextResponse.json({ error: "La cuenta está bloqueada." }, { status: 403 }), admin: null, userId: null, team: null };
   const { data: team, error: teamError } = await admin
     .from("teams")
     .select("id,name,nickname,description,shield_url,division,primary_color,secondary_color,shield_shape,shield_style,shield_symbol")
