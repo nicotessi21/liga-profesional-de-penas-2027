@@ -39,7 +39,10 @@ export async function POST(request: Request) {
     if (!consumed) return NextResponse.json({ error: "El enlace ya fue utilizado o venció. Solicitá uno nuevo." }, { status: 400 });
 
     const { error: updateError } = await admin.auth.admin.updateUserById(record.profile_id, { password });
-    if (updateError) throw updateError;
+    if (updateError) {
+      await admin.from("account_email_tokens").update({ consumed_at: null }).eq("id", record.id).not("consumed_at", "is", null);
+      throw updateError;
+    }
 
     return NextResponse.json({ ok: true });
   } catch {
