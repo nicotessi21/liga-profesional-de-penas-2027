@@ -14,7 +14,7 @@ Plataforma para gestionar las peñas, las juntadas, las asistencias, los puntaje
 
 - Registro e ingreso con DNI y contraseña; el DNI se almacena como hash.
 - Correo privado de recuperación con verificación y enlaces de un solo uso.
-- Identidad de cada peña: nombre, apodo, escudo, colores y lema.
+- Identidad de cada peña: nombre, apodo, escudo, colores y lema, editable desde «Mi equipo».
 - Calendario de juntadas y administración de eventos.
 - Registro de asistencia y bonus de cocina con cálculo de puntos en la base de datos.
 - Tablas oficiales de Primera A y B Nacional.
@@ -33,13 +33,18 @@ Configurar en Vercel (nunca guardar valores secretos en GitHub):
 - `GMAIL_USER`
 - `GMAIL_APP_PASSWORD`
 - `LPDP_REGISTRATION_ENABLED`
-- `LPDP_REGISTRATION_TEST_EMAIL`
 
 ## Migraciones de Supabase
 
 Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobre el proyecto correcto.
 
-La migración `202612300004_tournament_closure_and_division_movements.sql` crea el registro de cierres y movimientos, y la función transaccional que aplica los tres ascensos y tres descensos. **Debe estar aplicada en Supabase antes de utilizar el botón de cierre de torneo.**
+- `202612300003_attendance_scoring_integrity.sql`: cálculo de puntos en base de datos y unicidad por juntada/peña.
+- `202612300004_tournament_closure_and_division_movements.sql`: cierre de torneos, historial de movimientos y función de ascensos/descensos.
+- `202701010001_align_absent_attendance_status.sql`: unifica el estado de inasistencia con el esquema existente.
+- `202701010002_team_crest_customization.sql`: guarda las opciones del diseñador de escudos.
+- `202701010003_unique_recovery_email.sql`: impide reutilizar un correo de recuperación en más de una cuenta.
+
+El registro queda disponible para todos cuando `LPDP_REGISTRATION_ENABLED=true`. Cada participante crea su cuenta con DNI y contraseña, verifica su correo privado y diseña su peña. La aplicación no requiere una dirección de correo de prueba.
 
 El cierre solo puede ejecutarlo un superadministrador, después de la fecha final del torneo, con al menos tres equipos activos en cada división. Cada torneo se puede cerrar una sola vez.
 
