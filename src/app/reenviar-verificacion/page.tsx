@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
 export default function ResendVerificationPage() {
-  const [dni, setDni] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -16,7 +16,7 @@ export default function ResendVerificationPage() {
       const response = await fetch("/api/auth/resend-verification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dni }),
+        body: JSON.stringify({ email }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo procesar la solicitud.");
@@ -33,9 +33,9 @@ export default function ResendVerificationPage() {
       <section className="account-flow-card">
         <span className="access-eyebrow">LPDP · VERIFICACIÓN DE CUENTA</span>
         <h1>¿NO TE LLEGÓ EL CORREO?</h1>
-        <p>Ingresá tu DNI y, si tu cuenta todavía necesita verificación, enviaremos un nuevo enlace al correo registrado.</p>
+        <p>Ingresá el email con el que te registraste y, si todavía necesita verificación, te enviaremos un nuevo enlace.</p>
         <form onSubmit={submit}>
-          <label>DNI<input inputMode="numeric" autoComplete="username" value={dni} onChange={event => setDni(event.target.value)} placeholder="Tu DNI" required /></label>
+          <label>EMAIL<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="tunombre@correo.com" required /></label>
           <button className="access-submit" disabled={busy}>{busy ? "ENVIANDO..." : "REENVIAR VERIFICACIÓN"}</button>
         </form>
         {message && <p role="status">{message}</p>}
