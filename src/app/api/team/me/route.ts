@@ -51,7 +51,7 @@ export async function PATCH(request: NextRequest) {
     const shieldShape = isShieldShape(body?.shieldShape) ? body.shieldShape : access.team!.shield_shape;
     const shieldStyle = isShieldStyle(body?.shieldStyle) ? body.shieldStyle : access.team!.shield_style;
     const shieldSymbol = isShieldSymbol(body?.shieldSymbol) ? body.shieldSymbol : access.team!.shield_symbol;
-    const initials = name.split(/\\s+/).slice(0, 2).map((part: string) => part[0] || "").join("").toUpperCase();
+    const initials = name.split(/\s+/).slice(0, 2).map((part: string) => part[0] || "").join("").toUpperCase();
     const shieldUrl = makeShieldDataUrl(shieldShape, shieldStyle, shieldSymbol, primaryColor, secondaryColor, initials);
     const { data: team, error } = await access.admin!
       .from("teams")
