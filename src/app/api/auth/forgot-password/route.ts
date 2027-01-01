@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       }
     }
   } catch {
-    // Respuesta genérica para no revelar si un DNI está registrado.
+    // Respuesta genérica para no revelar si un email está registrado.
   }
 
   return NextResponse.json({ message: "Si los datos corresponden a una cuenta con correo verificado, recibirás un enlace." });
