@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: "DNI o contraseña incorrectos." },
+        { error: "Email o contraseña incorrectos." },
         { status: 401 }
       );
     }
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     if (!user) {
       await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "DNI o contraseña incorrectos." },
+        { error: "Email o contraseña incorrectos." },
         { status: 401 }
       );
     }
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     if (profileError || !checkedProfile || checkedProfile.blocked_at || !checkedProfile.recovery_email_verified_at) {
       await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "Verificá tu correo de recuperación antes de ingresar. Revisá tu bandeja de entrada." },
+        { error: "Verificá tu email antes de ingresar. Revisá tu bandeja de entrada." },
         { status: 403 }
       );
     }
