@@ -35,6 +35,15 @@ function validColor(value: unknown, fallback: string) {
     : fallback;
 }
 
+async function rollbackRegistration(admin: ReturnType<typeof createAdminClient>, userId: string) {
+  // El equipo referencia al perfil con NO ACTION: hay que quitarlo antes
+  // de borrar el usuario de Auth (que elimina el perfil en cascada).
+  await admin.from("account_email_tokens").delete().eq("profile_id", userId);
+  await admin.from("teams").delete().eq("owner_id", userId);
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) console.error("Registration rollback:", error);
+}
+
 
 export async function POST(request: Request) {
   if (process.env.LPDP_REGISTRATION_ENABLED !== "true") {
@@ -137,7 +146,7 @@ export async function POST(request: Request) {
     });
 
     if (profileError) {
-      await admin.auth.admin.deleteUser(userId);
+      await rollbackRegistration(admin, userId);
       return NextResponse.json({ error: "No se pudo crear el perfil. Intentá nuevamente." }, { status: 500 });
     }
 
@@ -159,7 +168,7 @@ export async function POST(request: Request) {
     });
 
     if (teamError) {
-      await admin.auth.admin.deleteUser(userId);
+      await rollbackRegistration(admin, userId);
       return NextResponse.json({ error: "No se pudo crear el equipo. Intentá nuevamente." }, { status: 500 });
     }
 
@@ -173,7 +182,7 @@ export async function POST(request: Request) {
     });
 
     if (tokenError) {
-      await admin.auth.admin.deleteUser(userId);
+      await rollbackRegistration(admin, userId);
       return NextResponse.json({ error: "No se pudo preparar la verificación del correo." }, { status: 500 });
     }
 
@@ -185,8 +194,7 @@ export async function POST(request: Request) {
         `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>¡Bienvenido a la LPDP!</h2><p>Para activar tu correo de recuperación, confirmá que tenés acceso a esta dirección.</p><p><a href="${verifyUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">VERIFICAR MI CORREO</a></p><p>Este enlace vence en 24 horas. Si no solicitaste esta cuenta, ignorá este mensaje.</p></div>`
       );
     } catch {
-      await admin.from("account_email_tokens").delete().eq("profile_id", userId);
-      await admin.auth.admin.deleteUser(userId);
+      await rollbackRegistration(admin, userId);
       return NextResponse.json({ error: "No se pudo enviar el correo de verificación. Intentá más tarde." }, { status: 503 });
     }
 
