@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return NextResponse.json({ message: genericMessage });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ message: genericMessage });
 
   try {
     const allowed = await consumeAuthRateLimit(request, "resend-verification", 3, 60 * 60, email);
