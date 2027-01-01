@@ -38,8 +38,8 @@ export async function notifyParticipantsAboutEvent(event: EventNotice, action: "
   const icsUrl = calendarIcsUrl(event.id, origin);
   const calendarButtons = action === "cancelled" ? "" : `
     <div style="margin:26px 0 8px">
-      <a href="${googleUrl}" style="display:inline-block;background:#ffffff;color:#17202a;border:1px solid #d8dee8;border-radius:8px;padding:12px 16px;text-decoration:none;font-weight:700;margin:4px">Google Calendar</a>
-      <a href="${icsUrl}" style="display:inline-block;background:#d9ad48;color:#17202a;border-radius:8px;padding:12px 16px;text-decoration:none;font-weight:700;margin:4px">Apple Calendar · Descargar .ics</a>
+      <a href="${googleUrl}" style="display:inline-block;background:#ffffff;color:#17202a;border:1px solid #d8dee8;border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:700;margin:4px"><img src="${origin}/google-calendar.svg" width="22" height="22" style="vertical-align:middle;margin-right:8px" alt="">Google Calendar</a>
+      <a href="${icsUrl}" style="display:inline-block;background:#d9ad48;color:#17202a;border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:700;margin:4px"><img src="${origin}/apple-calendar.svg" width="22" height="22" style="vertical-align:middle;margin-right:8px" alt="">Apple Calendar</a>
     </div>`;
   const html = `
     <div style="font-family:Arial,sans-serif;color:#17202a;max-width:560px;margin:0 auto">
