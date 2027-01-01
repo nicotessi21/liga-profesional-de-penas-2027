@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, ClipboardList, RefreshCw, Save, ChefHat } from "lucide-react";
 
-type EventItem = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
+type EventItem = { id: string; event_number: number | null; name: string; event_date: string; event_time: string | null; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type Team = { id: string; name: string; nickname: string | null; division: string };
 type Attendance = { id: string; event_id: string; team_id: string; status: "complete" | "partial" | "absent"; cooked: boolean; points: number };
 type Draft = { status: "complete" | "partial" | "absent"; cooked: boolean };
@@ -18,7 +18,7 @@ export default function ScoringManager() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [name, setName] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState("");\n  const [time, setTime] = useState("20:00");
   const [location, setLocation] = useState("");
   const [host, setHost] = useState("");
   const [menu, setMenu] = useState("");
@@ -27,7 +27,7 @@ export default function ScoringManager() {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [editingEvent, setEditingEvent] = useState(false);
   const [eventName, setEventName] = useState("");
-  const [eventDate, setEventDate] = useState("");
+  const [eventDate, setEventDate] = useState("");\n  const [eventTime, setEventTime] = useState("20:00");
   const [eventLocation, setEventLocation] = useState("");
   const [eventHost, setEventHost] = useState("");
   const [eventMenu, setEventMenu] = useState("");
@@ -72,11 +72,11 @@ export default function ScoringManager() {
     try {
       const response = await fetch("/api/admin/league", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, eventDate: date, location, host, menu, description }),
+        body: JSON.stringify({ name, eventDate: date, eventTime: time, location, host, menu, description }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "No se pudo crear la juntada.");
-      setName(""); setDate(""); setLocation(""); setHost(""); setMenu(""); setDescription("");
+      setName(""); setDate(""); setTime("20:00"); setLocation(""); setHost(""); setMenu(""); setDescription("");
       setNotice("Juntada creada. Ya podés cargar las asistencias.");
       await load();
       if (result.event?.id) setSelected(result.event.id);
@@ -87,7 +87,7 @@ export default function ScoringManager() {
 
   function beginEventEdit(event: EventItem) {
     setEventName(event.name);
-    setEventDate(event.event_date);
+    setEventDate(event.event_date);\n    setEventTime(event.event_time?.slice(0, 5) || "20:00");
     setEventLocation(event.location || "");
     setEventHost(event.host || "");
     setEventMenu(event.menu || "");
@@ -102,7 +102,7 @@ export default function ScoringManager() {
     try {
       const response = await fetch("/api/admin/league", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "update_event", eventId: selectedEvent.id, name: eventName, eventDate, location: eventLocation, host: eventHost, menu: eventMenu, description: eventDescription }),
+        body: JSON.stringify({ action: "update_event", eventId: selectedEvent.id, name: eventName, eventDate, eventTime, location: eventLocation, host: eventHost, menu: eventMenu, description: eventDescription }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "No se pudo actualizar la juntada.");
