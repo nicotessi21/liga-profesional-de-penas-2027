@@ -6,6 +6,8 @@ import { CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History
 
 type PublicEvent = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type StandingTeam = { id: string; name: string; nickname: string | null; division: string; shieldUrl: string | null; primaryColor: string | null; secondaryColor: string | null; points: number; played: number };
+type HistoryMovement = { id: string; team_id: string; team_name: string; from_division: string; to_division: string; final_points: number; final_position: number };
+type TournamentClosure = { id: string; tournament_year: number; tournament_name: string; start_date: string; end_date: string; closed_at: string; promotions: HistoryMovement[]; relegations: HistoryMovement[] };
 const nav = [
   { label: "Inicio", icon: Flame },
   { label: "Primera A", icon: Trophy },
@@ -57,6 +59,9 @@ export default function Home() {
   const [newsLoading,setNewsLoading] = useState(true);
   const [newsError,setNewsError] = useState(false);
   const [activeNewsIndex,setActiveNewsIndex] = useState(0);
+  const [history,setHistory] = useState<TournamentClosure[]>([]);
+  const [historyLoading,setHistoryLoading] = useState(true);
+  const [historyError,setHistoryError] = useState(false);
   const [account,setAccount] = useState<{firstName:string;teamName:string|null;role:string}|null>(null);
   const [accountChecked,setAccountChecked] = useState(false);
   useEffect(() => {
@@ -121,6 +126,18 @@ export default function Home() {
     if (response.ok) window.location.reload();
   };
   useEffect(()=>{
+    let alive = true;
+    fetch("/api/league/history", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("No se pudo cargar el historial");
+        return response.json();
+      })
+      .then(data => { if (alive) { setHistory(data.closures ?? []); setHistoryError(false); } })
+      .catch(() => { if (alive) setHistoryError(true); })
+      .finally(() => { if (alive) setHistoryLoading(false); });
+    return () => { alive = false; };
+  },[]);
+  useEffect(()=>{
     if (news.length < 2) return;
     const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),7000);
     return ()=>clearInterval(timer);
@@ -166,6 +183,20 @@ export default function Home() {
             <article><span>01 / EL SISTEMA</span><b>PRIMERA A<br/>Y B NACIONAL.</b><p>Las peñas compiten en dos divisiones. Cada torneo tiene su propia tabla y los puntos se acumulan según la asistencia y el compromiso.</p></article>
             <article><span>02 / LOS PUNTOS</span><b>3 + 1<br/>POR EL FUEGO.</b><p>Asistencia completa: 3 puntos. Parcial: 1 punto. Cocinar suma 1 adicional si hubo asistencia. La ausencia suma cero.</p></article>
             <article><span>03 / LA PROMOCIÓN</span><b>TRES SUBEN.<br/>TRES BAJAN.</b><p>Al cierre de cada Apertura y Clausura, las tres mejores de B Nacional ascienden y las tres últimas de Primera A descienden automáticamente.</p></article>
+          </div>
+          <div className="history-archive">
+            <div className="history-archive-heading"><span>08 / ARCHIVO OFICIAL</span><b>ASCENSOS Y DESCENSOS</b></div>
+            {historyLoading ? <p className="history-archive-empty">CARGANDO EL HISTORIAL...</p> : historyError ? <p className="history-archive-empty">NO SE PUDO CARGAR EL HISTORIAL. INTENTÁ NUEVAMENTE MÁS TARDE.</p> : history.length === 0 ? (
+              <p className="history-archive-empty">TODAVÍA NO HAY TORNEOS CERRADOS. EL PRIMER REGISTRO OFICIAL SE GENERARÁ AL FINALIZAR EL APERTURA 2027.</p>
+            ) : history.map(closure => (
+              <article className="history-season" key={closure.id}>
+                <div className="history-season-title"><b>{closure.tournament_name} {closure.tournament_year}</b><span>{new Date(closure.closed_at).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}</span></div>
+                <div className="history-movements">
+                  <div><strong>▲ ASCENDIERON A PRIMERA A</strong>{closure.promotions.map(team => <p key={team.id}><span>{team.final_position}° · {team.team_name}</span><b>{team.final_points} pts</b></p>)}</div>
+                  <div><strong>▼ DESCENDIERON A B NACIONAL</strong>{closure.relegations.map(team => <p key={team.id}><span>{team.final_position}° · {team.team_name}</span><b>{team.final_points} pts</b></p>)}</div>
+                </div>
+              </article>
+            ))}
           </div>
           <div className="history-motto"><span>EL FUEGO NOS UNE</span><b>La gloria se cocina en equipo.</b><small>EL PRÓXIMO CAPÍTULO LO ESCRIBEN LAS PEÑAS.</small></div>
         </section>
