@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -6,6 +7,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    const authClient = await createClient();
+    const { data: { user }, error: authError } = await authClient.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: "Necesitás ingresar para ver la tabla." }, { status: 401 });
+    }
+
     const dateParts = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Argentina/Buenos_Aires",
       year: "numeric",

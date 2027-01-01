@@ -116,8 +116,15 @@ export default function Home() {
     let alive = true;
     fetch("/api/auth/me", { cache: "no-store" })
       .then(async response => response.ok ? response.json() : null)
-      .then(data => { if (alive && data?.authenticated) setAccount({ firstName: data.profile.firstName, teamName: data.team?.name ?? null, role: data.role }); })
-      .catch(()=>{})
+      .then(data => {
+        if (!alive) return;
+        if (data?.authenticated) {
+          setAccount({ firstName: data.profile.firstName, teamName: data.team?.name ?? null, role: data.role });
+        } else {
+          window.location.replace("/acceso");
+        }
+      })
+      .catch(()=>{ if (alive) window.location.replace("/acceso"); })
       .finally(()=>{ if (alive) setAccountChecked(true); });
     return ()=>{ alive = false; };
   },[]);
@@ -144,6 +151,9 @@ export default function Home() {
   },[news.length]);
   const tournament = getTournament();
   const rows = standings.filter(team => team.division === division).sort((a,b) => b.points - a.points || a.name.localeCompare(b.name, "es"));
+  if (!accountChecked || !account) {
+    return <main className="lpdp-auth-gate" aria-live="polite"><span>VERIFICANDO ACCESO A LA LIGA...</span></main>;
+  }
   return <main className="lpdp-app">
     <aside className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}>
       <a className="brand-lockup" href="#" onClick={()=>setActive("Inicio")}><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Escudo LPDP" width={62} height={70} priority/><span><small>LIGA PROFESIONAL</small><b>DE PEÑAS</b><i>TEMPORADA {tournament.year}</i></span></a>
@@ -157,13 +167,12 @@ export default function Home() {
       <div className="page-content">
         <div className="preview-banner"><span>INSCRIPCIONES ABIERTAS</span> · TEMPORADA 2027 · <a href="/acceso?registro=1">SUMÁ TU PEÑA A LA LIGA ↗</a></div>
         <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
-        <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
+        <div className="edition-line"><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
-          <div className="section-heading"><div><div className="overline">01 <span/> EL CAMPEONATO</div><h2>LA TABLA <em>DE POSICIONES</em></h2></div><span className="issue-number">TABLA OFICIAL / {tournament.name} {tournament.year}</span></div>
+          <div className="section-heading"><div><div className="overline">01 EL CAMPEONATO</div><h2>LA TABLA <em>DE POSICIONES</em></h2></div><span className="issue-number">TABLA OFICIAL / {tournament.name} {tournament.year}</span></div>
           <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA A</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>B NACIONAL</span></button><small>{standingsLoading ? "CARGANDO TABLA OFICIAL..." : "PUNTAJES OFICIALES · ACTUALIZACIÓN AUTOMÁTICA"}</small></div>
           {standingsLoading ? <div className="empty-division"><Shield size={30}/><b>CARGANDO LA TABLA OFICIAL</b><p>Consultando equipos y puntajes registrados.</p></div> : standingsError ? <div className="empty-division"><Shield size={30}/><b>NO SE PUDO CARGAR LA TABLA</b><p>Intentá actualizar la página dentro de unos minutos.</p></div> : rows.length === 0 ? <div className="empty-division"><Shield size={30}/><b>{division === "Primera" ? "TODAVÍA NO HAY PEÑAS EN PRIMERA A" : "LA B NACIONAL TODAVÍA ESTÁ VACÍA"}</b><p>{division === "Primera" ? "Cuando se registren equipos activos, aparecerán en esta tabla." : "Los equipos que asciendan al cierre del torneo ocuparán esta división."}</p></div> : <div className="standings-table"><div className="table-head"><span>POS.</span><span>ESCUDO / PEÑA</span><span>PTS</span><span>J</span><span>CLASIFICACIÓN</span></div>{rows.map((team,i)=><div className={`table-row stable ${division === "Segunda" && rows.length >= 3 && i < 3 ? "promotion" : division === "Primera" && rows.length >= 3 && i >= rows.length - 3 ? "relegation" : ""}`} key={team.id}><span className="position">{String(i+1).padStart(2,"0")}</span><span className="team"><Crest team={team}/><span><b>{team.name}</b><small>{team.nickname || "Peña participante"}</small></span></span><b className="points">{team.points}<small>PTS</small></b><span className="played">{team.played}</span><span className="classification">{division === "Segunda" && rows.length >= 3 && i < 3 ? <b>ASCENSO</b> : division === "Primera" && rows.length >= 3 && i >= rows.length - 3 ? <b>DESCENSO</b> : <i>—</i>}</span></div>)}<div className="legend"><span><i className="up-key"/> ASCENSO</span><span><i className="down-key"/> DESCENSO</span><small>Puntajes acumulados en el torneo actual.</small></div></div>}
         </section>
-        <div className="headline-strip"><span>COMPETENCIA</span><b>·</b><span>COMUNIDAD</span><b>·</b><span>TRADICIÓN</span><b>·</b><span>PASIÓN</span><small>EDICIÓN 01 / 2027</small></div>
         <section className="quick-facts" id="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA A / B NACIONAL</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">{events[0] ? new Date(events[0].event_date + "T12:00:00").toLocaleDateString("es-AR",{day:"2-digit",month:"short"}).toUpperCase() : eventsLoading ? "CARGANDO..." : "A CONFIRMAR"}</b></div></section>
         <section className="editorial-grid">
           <article className="agenda" id="agenda"><div className="card-top"><span>03 / AGENDA OFICIAL</span><CalendarDays size={17}/></div><div className="overline">PRÓXIMAS JUNTADAS</div><h3>LA PRÓXIMA<br/><em>JUNTADA.</em></h3><div className="public-events-list">{eventsLoading ? <div className="public-events-state">CARGANDO PRÓXIMAS JUNTADAS...</div> : eventsError ? <div className="public-events-state">NO SE PUDO ACTUALIZAR EL CALENDARIO.</div> : events.length === 0 ? <div className="event-placeholder"><Flame size={28}/><b>PRÓXIMA FECHA A CONFIRMAR</b></div> : events.slice(0,3).map(event=><div className="public-event" key={event.id}><div className="public-event-date"><b>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><small>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</small></div><div className="public-event-info"><b>{event.name}</b><small>{event.location || "Lugar a confirmar"}{event.host ? ` · ${event.host}` : ""}</small>{event.menu ? <small className="public-event-menu"><Utensils/> {event.menu}</small> : null}</div></div>)}</div><button onClick={()=>{setActive("Fechas");document.getElementById("agenda")?.scrollIntoView({behavior:"smooth"})}}>VER PRÓXIMAS FECHAS <ChevronRight size={15}/></button></article>
@@ -171,13 +180,13 @@ export default function Home() {
           <article className="honours"><div className="card-top"><span>05 / PALMARÉS</span><Trophy size={17}/></div><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={90} height={102}/><div className="overline">UNA HISTORIA POR ESCRIBIR</div><h3>EL PRÓXIMO<br/><em>CAMPEÓN.</em></h3><p>El primer nombre que quedará grabado en la historia de la LPDP.</p><button onClick={()=>{setActive("Historia");document.getElementById("history")?.scrollIntoView({behavior:"smooth"})}}>VER PALMARÉS <ChevronRight size={15}/></button></article>
         </section>
         <section className="news-section" id="news">
-          <div className="section-heading"><div><div className="overline">06 <span/> EL FÚTBOL, AL DÍA</div><h2>NOTICIAS <em>ARGENTINAS.</em></h2></div><span className="issue-number">ACTUALIZACIÓN AUTOMÁTICA · CADA 5 MINUTOS</span></div>
+          <div className="section-heading"><div><div className="overline">06 EL FÚTBOL, AL DÍA</div><h2>NOTICIAS <em>ARGENTINAS.</em></h2></div><span className="issue-number">ACTUALIZACIÓN AUTOMÁTICA · CADA 5 MINUTOS</span></div>
           <div className="news-toolbar"><span><i/> ÚLTIMAS NOVEDADES DE DISTINTOS MEDIOS</span><small>10 NOTICIAS · FUENTES EXTERNAS</small></div>
           {newsLoading && news.length===0 ? <div className="news-state">CARGANDO LAS ÚLTIMAS NOTICIAS...</div> : news.length===0 ? <div className="news-state">{newsError ? "NO SE PUDIERON ACTUALIZAR LAS NOTICIAS. VOLVÉ A INTENTAR EN UNOS MINUTOS." : "NO HAY NOTICIAS DISPONIBLES EN ESTE MOMENTO."}</div> : <><a className="news-card news-featured" href={news[activeNewsIndex]?.url} target="_blank" rel="noopener noreferrer" key={news[activeNewsIndex]?.url}><span className="news-number">{String(activeNewsIndex+1).padStart(2,"0")}</span><div className="news-copy"><span className="news-source">{news[activeNewsIndex]?.source || "FÚTBOL ARGENTINO"} · {news[activeNewsIndex]?.publishedAt ? new Date(news[activeNewsIndex].publishedAt).toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "ÚLTIMA HORA"}</span><h3>{news[activeNewsIndex]?.title}</h3><span className="news-read">LEER NOTA <ChevronRight size={14}/></span></div></a><div className="news-dots" aria-label="Seleccionar noticia">{news.slice(0,10).map((item,index)=><button key={item.url} type="button" className={index===activeNewsIndex?"active":""} onClick={()=>setActiveNewsIndex(index)} aria-label={`Ver noticia ${index+1}`} aria-current={index===activeNewsIndex?"true":undefined}/>)}</div></>}
           <p className="news-disclaimer">Titulares recopilados automáticamente desde medios y fuentes deportivas. Cada enlace abre la publicación original. La disponibilidad depende de los sitios de origen.</p>
         </section>
         <section className="history-section" id="history">
-          <div className="section-heading"><div><div className="overline">07 <span/> IDENTIDAD Y REGLAMENTO</div><h2>LA HISTORIA <em>SE HACE EN LA PARRILLA.</em></h2></div><span className="issue-number">FUNDADA PARA COMPETIR · TEMPORADA 2027</span></div>
+          <div className="section-heading"><div><div className="overline">07 IDENTIDAD Y REGLAMENTO</div><h2>LA HISTORIA <em>SE HACE EN LA PARRILLA.</em></h2></div><span className="issue-number">FUNDADA PARA COMPETIR · TEMPORADA 2027</span></div>
           <p className="history-intro">Dos divisiones, una misma pasión y una tabla que se gana juntada a juntada. Acá no alcanza con aparecer en la foto: hay que estar, sumar y hacerse cargo del fuego.</p>
           <div className="history-grid">
             <article><span>01 / EL SISTEMA</span><b>PRIMERA A<br/>Y B NACIONAL.</b><p>Las peñas compiten en dos divisiones. Cada torneo tiene su propia tabla y los puntos se acumulan según la asistencia y el compromiso.</p></article>

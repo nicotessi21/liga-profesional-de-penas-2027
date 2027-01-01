@@ -105,7 +105,7 @@ export default function AccesoPage() {
           <span className="access-kicker">LIGA PROFESIONAL DE PEÑAS</span>
           <h1>EL FUEGO<br/><em>NOS UNE.</em></h1>
           <p>La competencia se vive en la mesa, se define en cada juntada y queda en la historia.</p>
-          <div className="access-brand-foot"><Flame size={15}/> COMPETENCIA · COMUNIDAD · TRADICIÓN</div>
+          <div className="access-brand-foot"><Flame size={15}/> TRADICIÓN · PASIÓN</div>
         </div>
         <div className="access-card">
           <div className="access-card-heading">
