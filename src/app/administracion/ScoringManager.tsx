@@ -163,8 +163,9 @@ export default function ScoringManager() {
             <label>Nombre de la juntada<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} placeholder="Ej. Juntada de verano"/></label>
             <div className="score-form-grid">
               <label>Fecha<input required type="date" value={date} onChange={e => setDate(e.target.value)}/></label>
-              <label>Lugar<input value={location} onChange={e => setLocation(e.target.value)} placeholder="Ej. San Lorenzo"/></label>
+              <label>Hora<input required type="time" value={time} onChange={e => setTime(e.target.value)}/></label>
             </div>
+            <label>Lugar<input value={location} onChange={e => setLocation(e.target.value)} placeholder="Ej. San Lorenzo"/></label>
             <div className="score-form-grid">
               <label>Anfitrión / organizador<input value={host} onChange={e => setHost(e.target.value)} placeholder="Nombre o peña"/></label>
               <label>Menú<input value={menu} onChange={e => setMenu(e.target.value)} placeholder="Asado, pizza..."/></label>
@@ -201,7 +202,8 @@ export default function ScoringManager() {
           {selectedEvent && selectedEvent.status !== "cancelled" ? <div className="score-event-actions"><button type="button" className="admin-refresh" onClick={() => editingEvent ? setEditingEvent(false) : beginEventEdit(selectedEvent)}>{editingEvent ? "CERRAR EDICIÓN" : "EDITAR JUNTADA"}</button><button type="button" className="admin-role-action revoke" onClick={() => void cancelEvent()} disabled={eventSaving}>{eventSaving ? "PROCESANDO..." : "CANCELAR JUNTADA"}</button></div> : selectedEvent ? <div className="admin-error">JUNTADA CANCELADA · SE CONSERVA EL HISTORIAL DE ASISTENCIAS.</div> : null}
           {editingEvent && selectedEvent ? <form className="score-form score-event-edit" onSubmit={saveEventEdit}>
             <label>Nombre<input required maxLength={120} value={eventName} onChange={e=>setEventName(e.target.value)}/></label>
-            <div className="score-form-grid"><label>Fecha<input type="date" required value={eventDate} onChange={e=>setEventDate(e.target.value)}/></label><label>Lugar<input value={eventLocation} onChange={e=>setEventLocation(e.target.value)}/></label></div>
+            <div className="score-form-grid"><label>Fecha<input type="date" required value={eventDate} onChange={e=>setEventDate(e.target.value)}/></label><label>Hora<input type="time" required value={eventTime} onChange={e=>setEventTime(e.target.value)}/></label></div>
+            <label>Lugar<input value={eventLocation} onChange={e=>setEventLocation(e.target.value)}/></label>
             <div className="score-form-grid"><label>Anfitrión<input value={eventHost} onChange={e=>setEventHost(e.target.value)}/></label><label>Menú<input value={eventMenu} onChange={e=>setEventMenu(e.target.value)}/></label></div>
             <label>Descripción<textarea rows={2} value={eventDescription} onChange={e=>setEventDescription(e.target.value)}/></label>
             <div className="score-event-actions"><button className="score-primary" disabled={eventSaving}>{eventSaving ? "GUARDANDO..." : "GUARDAR CAMBIOS"}</button><button type="button" className="admin-refresh" onClick={()=>setEditingEvent(false)}>DESCARTAR</button></div>
