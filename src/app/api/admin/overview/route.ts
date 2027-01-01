@@ -11,10 +11,13 @@ export async function GET() {
     if (authError || !user) return NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 });
 
     const admin = createAdminClient();
-    const { data: role, error: roleError } = await admin
-      .from("admin_users").select("role").eq("profile_id", user.id).maybeSingle();
+    const [{ data: role, error: roleError }, { data: profile, error: profileError }] = await Promise.all([
+      admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle(),
+      admin.from("profiles").select("blocked_at").eq("id", user.id).maybeSingle(),
+    ]);
 
-    if (roleError) throw roleError;
+    if (roleError || profileError || !profile) throw roleError || profileError || new Error("Perfil no encontrado");
+    if (profile.blocked_at) return NextResponse.json({ error: "La cuenta está bloqueada." }, { status: 403 });
     if (!role || !["admin", "super_admin"].includes(role.role)) {
       return NextResponse.json({ error: "No tenés permisos para acceder a administración." }, { status: 403 });
     }
