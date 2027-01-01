@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { CalendarDays, ChartNoAxesCombined, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Shield, Trophy, Utensils, Users, X } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock3, Flame, History, MapPin, Menu, Newspaper, Send, Shield, Trophy, Utensils, Users, X } from "lucide-react";
 
 type PublicEvent = { id: string; event_number: number | null; name: string; event_date: string; location: string | null; host: string | null; menu: string | null; description: string | null; status: string };
 type StandingTeam = { id: string; name: string; nickname: string | null; division: string; shieldUrl: string | null; primaryColor: string | null; secondaryColor: string | null; points: number; played: number };
 type HistoryMovement = { id: string; team_id: string; team_name: string; from_division: string; to_division: string; final_points: number; final_position: number };
 type TournamentClosure = { id: string; tournament_year: number; tournament_name: string; start_date: string; end_date: string; closed_at: string; promotions: HistoryMovement[]; relegations: HistoryMovement[] };
+type SuggestionSettings = { champion_enabled: boolean; relegation_enabled: boolean };
 const nav = [
   { label: "Inicio", icon: Flame },
   { label: "Primera A", icon: Trophy },
   { label: "B Nacional", icon: Shield },
   { label: "Fechas", icon: CalendarDays },
   { label: "Historia", icon: History },
-  { label: "Estadísticas", icon: ChartNoAxesCombined },
   { label: "Noticias", icon: Newspaper },
   { label: "Mi equipo", icon: Users }
 ];
@@ -64,6 +64,11 @@ export default function Home() {
   const [historyError,setHistoryError] = useState(false);
   const [account,setAccount] = useState<{firstName:string;teamName:string|null;role:string}|null>(null);
   const [accountChecked,setAccountChecked] = useState(false);
+  const [suggestionSettings,setSuggestionSettings] = useState<SuggestionSettings>({champion_enabled:false,relegation_enabled:false});
+  const [championSuggestion,setChampionSuggestion] = useState("");
+  const [relegationSuggestion,setRelegationSuggestion] = useState("");
+  const [suggestionNotice,setSuggestionNotice] = useState("");
+  const [suggestionBusy,setSuggestionBusy] = useState("");
   useEffect(() => {
     let alive = true;
     const loadStandings = async () => {
@@ -145,6 +150,25 @@ export default function Home() {
     return () => { alive = false; };
   },[]);
   useEffect(()=>{
+    let alive = true;
+    fetch("/api/suggestions", { cache: "no-store" }).then(async response => response.ok ? response.json() : null).then(data => {
+      if (alive && data?.settings) setSuggestionSettings(data.settings);
+    }).catch(()=>{});
+    return ()=>{alive=false;};
+  },[]);
+  async function submitSuggestion(category:"champion_prize"|"relegation_penalty", message:string) {
+    if (message.trim().length < 3 || suggestionBusy) return;
+    setSuggestionBusy(category); setSuggestionNotice("");
+    try {
+      const response=await fetch("/api/suggestions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category,message:message.trim()})});
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error || "No se pudo enviar la sugerencia.");
+      if(category==="champion_prize") setChampionSuggestion(""); else setRelegationSuggestion("");
+      setSuggestionNotice("¡Sugerencia enviada! Gracias por aportar a la Liga.");
+    } catch(error) { setSuggestionNotice(error instanceof Error?error.message:"No se pudo enviar la sugerencia."); }
+    finally { setSuggestionBusy(""); }
+  }
+  useEffect(()=>{
     if (news.length < 2) return;
     const timer = setInterval(()=>setActiveNewsIndex(current=>(current+1)%Math.min(news.length,10)),7000);
     return ()=>clearInterval(timer);
@@ -158,7 +182,7 @@ export default function Home() {
     <aside className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}>
       <a className="brand-lockup" href="#" onClick={()=>setActive("Inicio")}><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Escudo LPDP" width={62} height={70} priority/><span><small>LIGA PROFESIONAL</small><b>DE PEÑAS</b><i>TEMPORADA {tournament.year}</i></span></a>
       <div className="sidebar-label">COMPETENCIA</div>
-      <nav>{nav.map(item=>{const Icon=item.icon;return <button key={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>{setActive(item.label);setMobileOpen(false);if(item.label==="Noticias") document.getElementById("news")?.scrollIntoView({behavior:"smooth"});if(item.label==="Historia") document.getElementById("history")?.scrollIntoView({behavior:"smooth"});if(item.label==="Fechas") document.getElementById("agenda")?.scrollIntoView({behavior:"smooth"});if(item.label==="Mi equipo") window.location.href="/mi-equipo";if(item.label==="Primera A"||item.label==="B Nacional"){setDivision(item.label==="Primera A"?"Primera":"Segunda");document.getElementById("standings")?.scrollIntoView({behavior:"smooth"})};if(item.label==="Estadísticas") document.getElementById("quick-facts")?.scrollIntoView({behavior:"smooth"});if(item.label==="Inicio") window.scrollTo({top:0,behavior:"smooth"})}}><Icon size={17}/>{item.label}{active===item.label&&<span className="nav-marker"/>}</button>})}</nav>
+      <nav>{nav.map(item=>{const Icon=item.icon;return <button key={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>{setActive(item.label);setMobileOpen(false);if(item.label==="Noticias") document.getElementById("news")?.scrollIntoView({behavior:"smooth"});if(item.label==="Historia") document.getElementById("history")?.scrollIntoView({behavior:"smooth"});if(item.label==="Fechas") document.getElementById("agenda")?.scrollIntoView({behavior:"smooth"});if(item.label==="Mi equipo") window.location.href="/mi-equipo";if(item.label==="Primera A"||item.label==="B Nacional"){setDivision(item.label==="Primera A"?"Primera":"Segunda");document.getElementById("standings")?.scrollIntoView({behavior:"smooth"})};if(item.label==="Inicio") window.scrollTo({top:0,behavior:"smooth"})}}><Icon size={17}/>{item.label}{active===item.label&&<span className="nav-marker"/>}</button>})}</nav>
       <div className="sidebar-bottom"><div className="sidebar-label">GESTIÓN</div><button className="nav-item" disabled={!account || account.role === "participant"} onClick={()=>{window.location.href="/administracion"}}><Shield size={17}/>Administración</button><div className="sidebar-season"><span>TORNEO ACTUAL</span><b>{tournament.name} <em>{tournament.year}</em></b><small><i/> Inscripciones y calendario</small></div><div className="sidebar-foot"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={27} height={31}/><span>EL FUEGO NOS UNE</span></div></div>
     </aside>
     {mobileOpen&&<button className="backdrop" onClick={()=>setMobileOpen(false)} aria-label="Cerrar menú"/>}
@@ -173,8 +197,7 @@ export default function Home() {
           <div className="division-tabs"><button className={division==="Primera"?"chosen":""} onClick={()=>setDivision("Primera")}>01 <span>PRIMERA A</span></button><button className={division==="Segunda"?"chosen":""} onClick={()=>setDivision("Segunda")}>02 <span>B NACIONAL</span></button><small>{standingsLoading ? "CARGANDO TABLA OFICIAL..." : "PUNTAJES OFICIALES · ACTUALIZACIÓN AUTOMÁTICA"}</small></div>
           {standingsLoading ? <div className="empty-division"><Shield size={30}/><b>CARGANDO LA TABLA OFICIAL</b><p>Consultando equipos y puntajes registrados.</p></div> : standingsError ? <div className="empty-division"><Shield size={30}/><b>NO SE PUDO CARGAR LA TABLA</b><p>Intentá actualizar la página dentro de unos minutos.</p></div> : rows.length === 0 ? <div className="empty-division"><Shield size={30}/><b>{division === "Primera" ? "TODAVÍA NO HAY PEÑAS EN PRIMERA A" : "LA B NACIONAL TODAVÍA ESTÁ VACÍA"}</b><p>{division === "Primera" ? "Cuando se registren equipos activos, aparecerán en esta tabla." : "Los equipos que asciendan al cierre del torneo ocuparán esta división."}</p></div> : <div className="standings-table"><div className="table-head"><span>POS.</span><span>ESCUDO / PEÑA</span><span>PTS</span><span>J</span><span>CLASIFICACIÓN</span></div>{rows.map((team,i)=><div className={`table-row stable ${division === "Segunda" && rows.length >= 3 && i < 3 ? "promotion" : division === "Primera" && rows.length >= 3 && i >= rows.length - 3 ? "relegation" : ""}`} key={team.id}><span className="position">{String(i+1).padStart(2,"0")}</span><span className="team"><Crest team={team}/><span><b>{team.name}</b><small>{team.nickname || "Peña participante"}</small></span></span><b className="points">{team.points}<small>PTS</small></b><span className="played">{team.played}</span><span className="classification">{division === "Segunda" && rows.length >= 3 && i < 3 ? <b>ASCENSO</b> : division === "Primera" && rows.length >= 3 && i >= rows.length - 3 ? <b>DESCENSO</b> : <i>—</i>}</span></div>)}<div className="legend"><span><i className="up-key"/> ASCENSO</span><span><i className="down-key"/> DESCENSO</span><small>Puntajes acumulados en el torneo actual.</small></div></div>}
         </section>
-        <section className="quick-facts" id="quick-facts"><div><small>DIVISIONES</small><b>02 <i>PRIMERA A / B NACIONAL</i></b></div><div><small>ASCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>DESCENSOS</small><b>03 <i>POR TORNEO</i></b></div><div><small>PRÓXIMA JUNTADA</small><b className="pending">{events[0] ? new Date(events[0].event_date + "T12:00:00").toLocaleDateString("es-AR",{day:"2-digit",month:"short"}).toUpperCase() : eventsLoading ? "CARGANDO..." : "A CONFIRMAR"}</b></div></section>
-        <section className="editorial-grid">
+<section className="editorial-grid">
           <article className="agenda" id="agenda"><div className="card-top"><span>03 / AGENDA OFICIAL</span><CalendarDays size={17}/></div><div className="overline">PRÓXIMAS JUNTADAS</div><h3>LA PRÓXIMA<br/><em>JUNTADA.</em></h3><div className="public-events-list">{eventsLoading ? <div className="public-events-state">CARGANDO PRÓXIMAS JUNTADAS...</div> : eventsError ? <div className="public-events-state">NO SE PUDO ACTUALIZAR EL CALENDARIO.</div> : events.length === 0 ? <div className="event-placeholder"><Flame size={28}/><b>PRÓXIMA FECHA A CONFIRMAR</b></div> : events.slice(0,3).map(event=><div className="public-event" key={event.id}><div className="public-event-date"><b>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{day:"2-digit"})}</b><small>{new Date(event.event_date + "T12:00:00").toLocaleDateString("es-AR",{month:"short"}).replace(".","").toUpperCase()}</small></div><div className="public-event-info"><b>{event.name}</b><small>{event.location || "Lugar a confirmar"}{event.host ? ` · ${event.host}` : ""}</small>{event.menu ? <small className="public-event-menu"><Utensils/> {event.menu}</small> : null}</div></div>)}</div><button onClick={()=>{setActive("Fechas");document.getElementById("agenda")?.scrollIntoView({behavior:"smooth"})}}>VER PRÓXIMAS FECHAS <ChevronRight size={15}/></button></article>
           <article className="rules"><div className="card-top"><span>04 / REGLAMENTO</span><Shield size={17}/></div><div className="overline">EL SISTEMA DE PUNTOS</div><h3>CADA PUNTO<br/>HACE <em>HISTORIA.</em></h3><p>La tabla se define con compromiso, presencia y ese punto extra para quien se pone al frente de la parrilla.</p><div className="points-guide"><b>+3</b><span>ASISTENCIA COMPLETA</span><b>+1</b><span>ASISTENCIA PARCIAL</span><b>+1</b><span>POR COCINAR</span></div><button onClick={()=>{setActive("Historia");document.getElementById("history")?.scrollIntoView({behavior:"smooth"})}}>CONOCER LA LIGA <ChevronRight size={15}/></button></article>
           <article className="honours"><div className="card-top"><span>05 / PALMARÉS</span><Trophy size={17}/></div><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="" width={90} height={102}/><div className="overline">UNA HISTORIA POR ESCRIBIR</div><h3>EL PRÓXIMO<br/><em>CAMPEÓN.</em></h3><p>El primer nombre que quedará grabado en la historia de la LPDP.</p><button onClick={()=>{setActive("Historia");document.getElementById("history")?.scrollIntoView({behavior:"smooth"})}}>VER PALMARÉS <ChevronRight size={15}/></button></article>
@@ -209,6 +232,14 @@ export default function Home() {
           </div>
           <div className="history-motto"><span>EL FUEGO NOS UNE</span><b>La gloria se cocina en equipo.</b><small>EL PRÓXIMO CAPÍTULO LO ESCRIBEN LAS PEÑAS.</small></div>
         </section>
+        {(suggestionSettings.champion_enabled || suggestionSettings.relegation_enabled) ? <section className="suggestion-panel" id="suggestions">
+          <div className="suggestion-heading"><span>LA VOZ DE LAS PEÑAS</span><h2>LAS IDEAS <em>TAMBIÉN SUMAN.</em></h2><p>Dejá tu propuesta para que el campeonato tenga más folklore.</p></div>
+          <div className="suggestion-grid">
+            {suggestionSettings.champion_enabled ? <form className="suggestion-card" onSubmit={event=>{event.preventDefault();void submitSuggestion("champion_prize",championSuggestion);}}><label htmlFor="champion-suggestion">¿QUÉ PREMIO SE LLEVA EL CAMPEÓN DEL TORNEO?</label><textarea id="champion-suggestion" value={championSuggestion} onChange={event=>setChampionSuggestion(event.target.value)} maxLength={500} placeholder="Proponé un premio para el campeón..." required minLength={3}/><button type="submit" disabled={suggestionBusy==="champion_prize"||championSuggestion.trim().length<3}><Send size={14}/>{suggestionBusy==="champion_prize"?"ENVIANDO...":"ENVIAR PROPUESTA"}</button></form> : null}
+            {suggestionSettings.relegation_enabled ? <form className="suggestion-card" onSubmit={event=>{event.preventDefault();void submitSuggestion("relegation_penalty",relegationSuggestion);}}><label htmlFor="relegation-suggestion">¿QUÉ CASTIGO TIENE EL QUE DESCIENDE?</label><textarea id="relegation-suggestion" value={relegationSuggestion} onChange={event=>setRelegationSuggestion(event.target.value)} maxLength={500} placeholder="Que el descenso tenga consecuencias..." required minLength={3}/><button type="submit" disabled={suggestionBusy==="relegation_penalty"||relegationSuggestion.trim().length<3}><Send size={14}/>{suggestionBusy==="relegation_penalty"?"ENVIANDO...":"ENVIAR PROPUESTA"}</button></form> : null}
+          </div>
+          {suggestionNotice ? <p className="suggestion-notice" role="status">{suggestionNotice}</p> : null}
+        </section> : null}
         <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>INSCRIPCIONES ABIERTAS · COMPETENCIA OFICIAL · PUNTAJES OFICIALES</small></footer>
       </div>
     </section>

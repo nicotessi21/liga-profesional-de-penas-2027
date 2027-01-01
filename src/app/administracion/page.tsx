@@ -11,6 +11,8 @@ type Overview = {
   teams: { id: string; name: string; nickname: string | null; division: string; status: string; firstName: string | null; lastName: string | null }[];
   admins: { firstName: string | null; lastName: string | null; role: string }[];
 };
+type SuggestionSettings = { champion_enabled: boolean; relegation_enabled: boolean };
+type Suggestion = { id: string; category: "champion_prize"|"relegation_penalty"; message: string; created_at: string; first_name: string|null; last_name: string|null; team_name: string|null };
 type Participant = {
   id: string;
   firstName: string | null;
@@ -48,6 +50,10 @@ export default function AdministrationPage() {
   const [notice, setNotice] = useState("");
   const [closingTournament, setClosingTournament] = useState(false);
   const [closureError, setClosureError] = useState("");
+  const [suggestionSettings,setSuggestionSettings] = useState<SuggestionSettings>({champion_enabled:true,relegation_enabled:true});
+  const [suggestions,setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestionError,setSuggestionError] = useState("");
+  const [suggestionBusy,setSuggestionBusy] = useState(false);
 
   async function loadRoles() {
     setRolesLoading(true);
@@ -78,12 +84,24 @@ export default function AdministrationPage() {
       setData(result);
       const superAdmin = me?.role === "super_admin";
       setIsSuperAdmin(superAdmin);
-      if (superAdmin) await loadRoles();
+      if (superAdmin) await Promise.all([loadRoles(), loadSuggestionSettings()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ocurrió un error inesperado.");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function loadSuggestionSettings() {
+    setSuggestionError("");
+    try {const response=await fetch("/api/admin/suggestions",{cache:"no-store"});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudieron cargar las sugerencias.");setSuggestionSettings(result.settings);setSuggestions(result.suggestions??[]);}
+    catch(error){setSuggestionError(error instanceof Error?error.message:"Error inesperado.");}
+  }
+  async function toggleSuggestion(key:"champion_enabled"|"relegation_enabled") {
+    setSuggestionBusy(true);setSuggestionError("");
+    try {const response=await fetch("/api/admin/suggestions",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[key]:!suggestionSettings[key]})});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo actualizar el panel.");setSuggestionSettings(result.settings);}
+    catch(error){setSuggestionError(error instanceof Error?error.message:"Error inesperado.");}
+    finally{setSuggestionBusy(false);}
   }
 
   async function changeRole(profileId: string, action: "assign" | "revoke") {
@@ -221,6 +239,17 @@ export default function AdministrationPage() {
           </section>
         ) : null}
 
+        {isSuperAdmin ? <section className="admin-section">
+          <div className="admin-section-title"><div><span>04 / PARTICIPACIÓN</span><h2>PANEL DE <em>SUGERENCIAS.</em></h2></div><small>VISIBILIDAD EN LA PORTADA</small></div>
+          <p className="admin-note">Podés habilitar o deshabilitar cada propuesta por separado. Las sugerencias que ya enviaron los participantes quedan guardadas.</p>
+          {suggestionError ? <div className="admin-error"><AlertCircle size={17}/><span>{suggestionError}</span></div> : null}
+          <div className="suggestion-admin-list">
+            <div><span><b>¿Qué premio se lleva el campeón?</b><small>Propuestas para premiar al ganador del torneo.</small></span><button type="button" className={suggestionSettings.champion_enabled?"admin-role-action":"admin-role-action revoke"} disabled={suggestionBusy} onClick={()=>void toggleSuggestion("champion_enabled")}>{suggestionSettings.champion_enabled?"ACTIVADO":"DESACTIVADO"}</button></div>
+            <div><span><b>¿Qué castigo tiene el que desciende?</b><small>Propuestas para el folklore del descenso.</small></span><button type="button" className={suggestionSettings.relegation_enabled?"admin-role-action":"admin-role-action revoke"} disabled={suggestionBusy} onClick={()=>void toggleSuggestion("relegation_enabled")}>{suggestionSettings.relegation_enabled?"ACTIVADO":"DESACTIVADO"}</button></div>
+          </div>
+          <div className="score-list-heading"><div><span>IDEAS DE LOS PARTICIPANTES</span><h3>SUGERENCIAS RECIBIDAS</h3></div><button className="admin-refresh" onClick={()=>void loadSuggestionSettings()}><RefreshCw size={14}/> ACTUALIZAR</button></div>
+          {suggestions.length ? <div className="suggestion-admin-list">{suggestions.map(item=><article key={item.id}><span><b>{item.category==="champion_prize"?"PREMIO DEL CAMPEÓN":"CASTIGO POR DESCENSO"}</b><small>{[item.first_name,item.last_name].filter(Boolean).join(" ")||"Participante"} · {item.team_name||"Sin peña"} · {new Date(item.created_at).toLocaleDateString("es-AR")}</small><p>{item.message}</p></span></article>)}</div> : <div className="admin-empty">TODAVÍA NO HAY PROPUESTAS RECIBIDAS.</div>}
+        </section> : null}
         <ScoringManager />
       </div>
     </main>
