@@ -8,7 +8,7 @@ Plataforma para gestionar las peñas, las juntadas, las asistencias, los puntaje
 - Tailwind CSS 4
 - Supabase (Postgres, Auth y Storage)
 - Vercel (hosting y deployments)
-- GitHub Actions (ESLint y TypeScript)
+- GitHub Actions (ESLint, TypeScript y compilación de producción)
 
 ## Funcionalidades
 
@@ -47,6 +47,9 @@ Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobr
 - `202701010005_lock_attendance_points.sql`: impide modificar puntos manualmente o borrar asistencias desde clientes autenticados.
 - `202701010006_protect_audit_and_movement_history.sql`: protege los registros de auditoría y los movimientos históricos contra modificaciones y borrados.
 - `202701010007_server_only_attendance_access.sql`: reserva el acceso a asistencias para las APIs auditadas del servidor.
+- `202701010008_policy_cleanup_and_admin_rpc_access.sql`: elimina políticas duplicadas y restringe las funciones administrativas.
+- `202701010009_restore_public_and_admin_read_policies.sql`: conserva la lectura pública prevista y la gestión de administradores.
+- `202701010010_separate_public_reads_from_admin_writes.sql`: separa las políticas de lectura de las de escritura para reducir solapamientos.
 
 El registro queda disponible para todos cuando `LPDP_REGISTRATION_ENABLED=true`. Cada participante crea su cuenta con DNI y contraseña, verifica su correo privado y diseña su peña. La aplicación no requiere una dirección de correo de prueba.
 
