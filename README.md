@@ -38,6 +38,8 @@ Configurar en Vercel (nunca guardar valores secretos en GitHub):
 
 Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobre el proyecto correcto.
 
+- `202612300001_account_email_recovery.sql`: campos privados de recuperación de cuenta y tokens de verificación.
+- `202612300002_auth_rate_limits.sql`: límites de intentos para proteger el acceso y la recuperación.
 - `202612300003_attendance_scoring_integrity.sql`: cálculo de puntos en base de datos y unicidad por juntada/peña.
 - `202612300004_tournament_closure_and_division_movements.sql`: cierre de torneos, historial de movimientos y función de ascensos/descensos.
 - `202701010001_align_absent_attendance_status.sql`: unifica el estado de inasistencia con el esquema existente.
