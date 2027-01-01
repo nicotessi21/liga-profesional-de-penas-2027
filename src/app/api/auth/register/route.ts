@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { randomUUID } from "node:crypto";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sendLpdpEmail } from "@/lib/email";
 import { consumeAuthRateLimit } from "@/lib/auth-rate-limit";
 import { isShieldShape, isShieldStyle, isShieldSymbol, makeShieldDataUrl, type ShieldShape, type ShieldStyle, type ShieldSymbol } from "@/lib/shield";
