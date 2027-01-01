@@ -60,7 +60,8 @@ export async function POST(request: Request) {
       const { error: invalidateError } = await admin.from("account_email_tokens").update({ consumed_at: now })
         .eq("profile_id", profile.id).eq("purpose", "verify_email").is("consumed_at", null).neq("id", token.id);
       if (invalidateError) {
-        await admin.from("account_email_tokens").delete().eq("id", token.id);
+        // El correo nuevo ya fue enviado: conservar su token utilizable.
+        // Los enlaces anteriores también siguen válidos si la rotación falla.
         throw invalidateError;
       }
     }
