@@ -18,9 +18,13 @@ const nav = [
 ];
 
 const getTournament = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const year = Number(parts.find(part => part.type === "year")?.value);
+  const month = Number(parts.find(part => part.type === "month")?.value) - 1;
   // Durante diciembre de 2026 ya anunciamos el Apertura 2027.
   const isPreLaunch = year === 2026 && month === 11;
   const tournamentYear = isPreLaunch ? 2027 : year;
@@ -134,7 +138,7 @@ export default function Home() {
     <section className="main-column">
       <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span>{account ? <><span className="home-access-link">{account.teamName || account.firstName}</span><button className="home-access-link" type="button" onClick={logout}>CERRAR SESIÓN</button></> : <a className="home-access-link" href="/acceso">{accountChecked ? "INGRESAR" : "CUENTA"} <span>↗</span></a>}<b>LPDP</b></div></header>
       <div className="page-content">
-        <div className="preview-banner"><span>VISTA PREVIA</span> · SITIO EN DESARROLLO · REGISTRO DE PARTICIPANTES DESHABILITADO</div>
+        <div className="preview-banner"><span>INSCRIPCIONES ABIERTAS</span> · TEMPORADA 2027 · <a href="/acceso">SUMÁ TU PEÑA A LA LIGA ↗</a></div>
         <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
@@ -165,7 +169,7 @@ export default function Home() {
           </div>
           <div className="history-motto"><span>EL FUEGO NOS UNE</span><b>La gloria se cocina en equipo.</b><small>EL PRÓXIMO CAPÍTULO LO ESCRIBEN LAS PEÑAS.</small></div>
         </section>
-        <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>VISTA PREVIA · REGISTRO DESHABILITADO · PUNTAJES OFICIALES</small></footer>
+        <footer><span>© {tournament.year} LIGA PROFESIONAL DE PEÑAS</span><span>EL FUEGO NOS UNE</span><small>INSCRIPCIONES ABIERTAS · COMPETENCIA OFICIAL · PUNTAJES OFICIALES</small></footer>
       </div>
     </section>
   </main>;
