@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo verificar el correo.");
       setOk(true);
-      setMessage("¡Correo verificado! Ya podés ingresar con tu DNI y contraseña.");
+      setMessage("¡Correo verificado! Ya podés ingresar con tu email y contraseña.");
     }).catch(error => setMessage(error instanceof Error ? error.message : "No se pudo verificar el correo."));
   }, []);
 
