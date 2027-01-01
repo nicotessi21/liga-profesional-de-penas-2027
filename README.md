@@ -13,7 +13,7 @@ Plataforma para gestionar las peñas, las juntadas, las asistencias, los puntaje
 ## Funcionalidades
 
 - Registro e ingreso con DNI y contraseña; el DNI se almacena como hash.
-- Correo privado de recuperación con verificación y enlaces de un solo uso.
+- Correo privado de recuperación con verificación, reenvío de enlaces y recuperación de contraseña con enlaces de un solo uso.
 - Identidad de cada peña: nombre, apodo, escudo, colores y lema, editable desde «Mi equipo».
 - Calendario de juntadas y administración de eventos.
 - Registro de asistencia y bonus de cocina con cálculo de puntos en la base de datos.
