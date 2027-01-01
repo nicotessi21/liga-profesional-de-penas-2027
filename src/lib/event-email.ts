@@ -43,12 +43,6 @@ export async function notifyParticipantsAboutEvent(event: EventNotice, action: "
     </div>`;
   const html = `
     <div style="font-family:Arial,sans-serif;color:#17202a;max-width:560px;margin:0 auto">
-      <div style="background:#14213d;color:#fff;padding:26px 28px;border-radius:12px 12px 0 0">
-        <div style="font-size:11px;letter-spacing:2px;color:#d9ad48;font-weight:700">LIGA PROFESIONAL DE PEÑAS</div>
-        <h1 style="font-size:25px;line-height:1.15;margin:12px 0 0;color:#fff">EL FUEGO NOS UNE.</h1>
-        <div style="font-size:11px;letter-spacing:1px;color:#cbd5e1;margin-top:8px">COMUNICADO OFICIAL · TEMPORADA 2027</div>
-      </div>
-      <div style="padding:28px;background:#fff;border:1px solid #e5e7eb;border-top:0">
         <div style="font-size:11px;letter-spacing:1.5px;color:#9a752b;font-weight:700">${titles[action].toUpperCase()}</div>
         <h2 style="font-size:22px;margin:10px 0;color:#14213d">${safeName}</h2>
         <p style="font-size:15px;line-height:1.6;color:#475569">${intros[action]}</p>
@@ -63,8 +57,6 @@ export async function notifyParticipantsAboutEvent(event: EventNotice, action: "
         ${calendarButtons}
         <p style="font-size:12px;color:#64748b;line-height:1.5;margin-top:24px">Este aviso se envía a los participantes con email verificado. Entrá a la aplicación para consultar el calendario y las novedades.</p>
         <a href="${origin}" style="display:inline-block;color:#14213d;font-weight:700;text-decoration:none;margin-top:8px">ABRIR LA LPDP ↗</a>
-      </div>
-      <div style="background:#14213d;color:#cbd5e1;text-align:center;padding:18px;font-size:10px;letter-spacing:1.5px;border-radius:0 0 12px 12px">© 2027 LIGA PROFESIONAL DE PEÑAS · EL FUEGO NOS UNE</div>
     </div>`;
   const subjectPrefix = action === "created" ? "Nueva juntada" : action === "updated" ? "Juntada actualizada" : "Juntada cancelada";
   const results = await Promise.allSettled(recipients.map(to => sendLpdpEmail(to, `${subjectPrefix}: ${event.name} - LPDP 2027`, html)));
