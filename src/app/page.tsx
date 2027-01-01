@@ -155,7 +155,7 @@ export default function Home() {
     <section className="main-column">
       <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label={mobileOpen?"Cerrar menú":"Abrir menú"}>{mobileOpen?<X/>:<Menu/>}</button><div className="breadcrumb">LPDP <span>/</span> {active.toUpperCase()}</div><div className="top-meta"><span>ARGENTINA · {tournament.year}</span>{account ? <><span className="home-access-link">{account.teamName || account.firstName}</span><button className="home-access-link" type="button" onClick={logout}>CERRAR SESIÓN</button></> : <a className="home-access-link" href="/acceso">{accountChecked ? "INGRESAR" : "CUENTA"} <span>↗</span></a>}<b>LPDP</b></div></header>
       <div className="page-content">
-        <div className="preview-banner"><span>INSCRIPCIONES ABIERTAS</span> · TEMPORADA 2027 · <a href="/acceso">SUMÁ TU PEÑA A LA LIGA ↗</a></div>
+        <div className="preview-banner"><span>INSCRIPCIONES ABIERTAS</span> · TEMPORADA 2027 · <a href="/acceso?registro=1">SUMÁ TU PEÑA A LA LIGA ↗</a></div>
         <div className="main-brand"><Image src="/Gemini_Generated_Image_2f0cb617e8b3c8c7.png" alt="Logo oficial de la Liga Profesional de Peñas" width={260} height={260} priority/><span>LIGA PROFESIONAL DE PEÑAS</span><small>TEMPORADA {tournament.year}</small></div>
         <div className="edition-line"><span>LA LIGA DE LAS PEÑAS</span><b>{tournament.name} {tournament.year}</b><span className="status"><i/> {tournament.period}</span></div>
         <section className="standings-section" id="standings">
