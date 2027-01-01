@@ -43,6 +43,7 @@ Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobr
 - `202701010001_align_absent_attendance_status.sql`: unifica el estado de inasistencia con el esquema existente.
 - `202701010002_team_crest_customization.sql`: guarda las opciones del diseñador de escudos.
 - `202701010003_unique_recovery_email.sql`: impide reutilizar un correo de recuperación en más de una cuenta.
+- `202701010004_restrict_attendance_reads.sql`: impide leer notas y metadatos de asistencias directamente desde el acceso público; la tabla oficial se sirve mediante la API.
 
 El registro queda disponible para todos cuando `LPDP_REGISTRATION_ENABLED=true`. Cada participante crea su cuenta con DNI y contraseña, verifica su correo privado y diseña su peña. La aplicación no requiere una dirección de correo de prueba.
 
