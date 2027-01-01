@@ -331,3 +331,16 @@
 .history-motto>b{color:var(--text);font-family:'Barlow Condensed';font-size:20px}
 .history-motto>small{margin-left:auto;color:#8297a6;font-size:7px;letter-spacing:1px}
 @media(max-width:760px){.history-section{padding:15px}.history-grid{grid-template-columns:1fr}.history-motto>small{width:100%;margin-left:0}}
+
+
+/* Diseñador de escudos en Mi Equipo */
+.my-team-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.my-team-editor-heading>span{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.4px}
+.my-team-editor-heading>small{color:#718899;font-size:8px}
+.my-team-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.my-team-form select{width:100%;height:42px;padding:0 10px;background:#071a28;border:1px solid #30495c;color:var(--text);outline:none;font:500 10px 'DM Sans'}
+.my-team-form select:focus{border-color:var(--gold)}
+.my-team-color-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.my-team-form input[type=color]{width:100%;height:42px;padding:4px;background:#071a28;border:1px solid #30495c}
+.my-team-preview>img{object-fit:contain}
+@media(max-width:430px){.my-team-form-grid{grid-template-columns:1fr}.my-team-editor-heading{align-items:flex-start;flex-direction:column}}
