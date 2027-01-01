@@ -9,8 +9,12 @@ async function authorize() {
   const { data: { user }, error } = await session.auth.getUser();
   if (error || !user) return { response: NextResponse.json({ error: "Necesitás iniciar sesión." }, { status: 401 }), admin: null, userId: null as string | null };
   const admin = createAdminClient();
-  const { data: role, error: roleError } = await admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle();
-  if (roleError) return { response: NextResponse.json({ error: "No se pudo comprobar el permiso." }, { status: 500 }), admin: null, userId: null as string | null };
+  const [{ data: role, error: roleError }, { data: profile, error: profileError }] = await Promise.all([
+    admin.from("admin_users").select("role").eq("profile_id", user.id).maybeSingle(),
+    admin.from("profiles").select("blocked_at").eq("id", user.id).maybeSingle(),
+  ]);
+  if (roleError || profileError || !profile) return { response: NextResponse.json({ error: "No se pudo comprobar el permiso." }, { status: 500 }), admin: null, userId: null as string | null };
+  if (profile.blocked_at) return { response: NextResponse.json({ error: "La cuenta está bloqueada." }, { status: 403 }), admin: null, userId: null as string | null };
   if (!role || !["admin", "super_admin"].includes(role.role)) return { response: NextResponse.json({ error: "No tenés permisos administrativos." }, { status: 403 }), admin: null, userId: null as string | null };
   return { response: null, admin, userId: user.id };
 }
