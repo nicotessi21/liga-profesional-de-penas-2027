@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   const shieldStyle: ShieldStyle = isShieldStyle(body.shieldStyle) ? body.shieldStyle : "vertical-stripes";
   const shieldSymbol: ShieldSymbol = isShieldSymbol(body.shieldSymbol) ? body.shieldSymbol : "flame";
 
-  if (!dni || !firstName || !lastName || !teamName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !firstName || !lastName || !teamName) {
     return NextResponse.json(
       { error: "Completá un email válido, nombre, apellido y nombre de peña." },
       { status: 400 }
