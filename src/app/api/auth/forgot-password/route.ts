@@ -24,29 +24,39 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Se alcanzó el límite de solicitudes. Esperá un rato y volvé a intentar." }, { status: 429 });
     }
     const admin = createAdminClient();
-    const { data: profile } = await admin.from("profiles")
+    const { data: profile, error: profileError } = await admin.from("profiles")
       .select("id,recovery_email,recovery_email_verified_at,blocked_at")
       .eq("dni_hash", dniHash(dni)).maybeSingle();
+    if (profileError) throw profileError;
 
     if (profile?.recovery_email && profile.recovery_email_verified_at && !profile.blocked_at) {
       const rawToken = randomBytes(32).toString("hex");
       const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-      await admin.from("account_email_tokens").update({ consumed_at: new Date().toISOString() })
-        .eq("profile_id", profile.id).eq("purpose", "password_reset").is("consumed_at", null);
-      const { error } = await admin.from("account_email_tokens").insert({
+      const { data: token, error } = await admin.from("account_email_tokens").insert({
         profile_id: profile.id,
         token_hash: tokenHash,
         purpose: "password_reset",
         expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-      });
+      }).select("id").single();
       if (error) throw error;
 
       const resetUrl = `${process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin}/restablecer?token=${rawToken}`;
-      await sendLpdpEmail(
-        profile.recovery_email,
-        "Recuperá tu contraseña - LPDP",
-        `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>Recuperación de contraseña</h2><p>Recibimos un pedido para cambiar la contraseña de tu cuenta LPDP.</p><p><a href="${resetUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">CREAR NUEVA CONTRASEÑA</a></p><p>El enlace vence en una hora. Si no hiciste este pedido, ignorá el mensaje.</p></div>`
-      );
+      try {
+        await sendLpdpEmail(
+          profile.recovery_email,
+          "Recuperá tu contraseña - LPDP",
+          `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17202a"><h2>Recuperación de contraseña</h2><p>Recibimos un pedido para cambiar la contraseña de tu cuenta LPDP.</p><p><a href="${resetUrl}" style="display:inline-block;padding:13px 20px;background:#d7ad45;color:#17202a;text-decoration:none;font-weight:bold">CREAR NUEVA CONTRASEÑA</a></p><p>El enlace vence en una hora. Si no hiciste este pedido, ignorá el mensaje.</p></div>`
+        );
+      } catch (sendError) {
+        await admin.from("account_email_tokens").delete().eq("id", token.id);
+        throw sendError;
+      }
+      const { error: invalidateError } = await admin.from("account_email_tokens").update({ consumed_at: new Date().toISOString() })
+        .eq("profile_id", profile.id).eq("purpose", "password_reset").is("consumed_at", null).neq("id", token.id);
+      if (invalidateError) {
+        await admin.from("account_email_tokens").delete().eq("id", token.id);
+        throw invalidateError;
+      }
     }
   } catch {
     // Respuesta genérica para no revelar si un DNI está registrado.
