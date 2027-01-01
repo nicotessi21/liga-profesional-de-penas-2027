@@ -70,6 +70,15 @@ export async function POST(request: NextRequest) {
     if (existing?.role === "super_admin") return NextResponse.json({ error: "No se puede modificar el rol de un superadministrador desde esta función." }, { status: 409 });
     const { error } = await access.admin.from("admin_users").upsert({ profile_id: profileId, role: "admin" }, { onConflict: "profile_id" });
     if (error) throw error;
+    const { error: auditError } = await access.admin.from("audit_logs").insert({
+      actor_id: access.userId,
+      action: existing ? "update_admin_role" : "assign_admin_role",
+      entity_type: "admin_role",
+      entity_id: profileId,
+      old_data: existing ? { role: existing.role } : null,
+      new_data: { role: "admin" },
+    });
+    if (auditError) throw auditError;
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Admin roles POST error:", error);
@@ -87,8 +96,22 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Participante inválido." }, { status: 400 });
     }
     if (profileId === access.userId) return NextResponse.json({ error: "No podés quitarte tu propio rol de superadministrador." }, { status: 409 });
+    const { data: existing, error: lookupError } = await access.admin.from("admin_users").select("role").eq("profile_id", profileId).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing?.role === "super_admin") return NextResponse.json({ error: "No se puede revocar el rol de un superadministrador desde esta función." }, { status: 409 });
     const { error } = await access.admin.from("admin_users").delete().eq("profile_id", profileId).eq("role", "admin");
     if (error) throw error;
+    if (existing?.role === "admin") {
+      const { error: auditError } = await access.admin.from("audit_logs").insert({
+        actor_id: access.userId,
+        action: "revoke_admin_role",
+        entity_type: "admin_role",
+        entity_id: profileId,
+        old_data: { role: "admin" },
+        new_data: null,
+      });
+      if (auditError) throw auditError;
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Admin roles DELETE error:", error);
