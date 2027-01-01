@@ -71,7 +71,7 @@ export default function MyTeamPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const initials = name.trim().split(/\\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "LP";
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "LP";
   const previewShield = makeShieldDataUrl(shieldShape, shieldStyle, shieldSymbol, primaryColor, secondaryColor, initials);
 
   async function load() {
