@@ -15,7 +15,7 @@ function createGmailTransporter() {
     secure: true,
     auth: {
       user: gmailUser,
-      pass: gmailAppPassword.replace(/\\s/g, ""),
+      pass: gmailAppPassword.replace(/\s/g, ""),
     },
   });
 }
