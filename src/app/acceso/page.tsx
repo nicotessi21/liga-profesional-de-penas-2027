@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, Flame, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
@@ -51,6 +51,12 @@ export default function AccesoPage() {
     () => (teamName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "LP").toUpperCase(),
     [teamName]
   );
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("registro") === "1") {
+      setMode("register");
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
