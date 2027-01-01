@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     if (Number.isNaN(playedAt.getTime()) || !Number.isInteger(whiteGoals) || whiteGoals < 0 || !Number.isInteger(colorGoals) || colorGoals < 0 || submittedPlayers.length < 2) {
       return NextResponse.json({ error: "Completá fecha, marcador y al menos dos jugadores." }, { status: 400 });
     }
-    const ids = submittedPlayers.map((player: { profileId?: unknown }) => player.profileId);
+    const ids = submittedPlayers.map((player: { profileId?: unknown }) => player.profileId as string);
     if (ids.some((id: unknown) => typeof id !== "string") || new Set(ids).size !== ids.length) {
       return NextResponse.json({ error: "Hay participantes repetidos o inválidos." }, { status: 400 });
     }
