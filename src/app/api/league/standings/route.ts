@@ -46,7 +46,7 @@ export async function GET() {
     for (const record of attendance ?? []) {
       const current = totals.get(record.team_id) ?? { points: 0, played: 0 };
       current.points += Number(record.points ?? 0);
-      if (record.status !== "absence") current.played += 1;
+      if (record.status !== "absent") current.played += 1;
       totals.set(record.team_id, current);
     }
 
