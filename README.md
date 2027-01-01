@@ -46,6 +46,7 @@ Las migraciones están en `supabase/migrations` y deben ejecutarse en orden sobr
 - `202701010004_restrict_attendance_reads.sql`: impide leer notas y metadatos de asistencias directamente desde el acceso público; la tabla oficial se sirve mediante la API.
 - `202701010005_lock_attendance_points.sql`: impide modificar puntos manualmente o borrar asistencias desde clientes autenticados.
 - `202701010006_protect_audit_and_movement_history.sql`: protege los registros de auditoría y los movimientos históricos contra modificaciones y borrados.
+- `202701010007_server_only_attendance_access.sql`: reserva el acceso a asistencias para las APIs auditadas del servidor.
 
 El registro queda disponible para todos cuando `LPDP_REGISTRATION_ENABLED=true`. Cada participante crea su cuenta con DNI y contraseña, verifica su correo privado y diseña su peña. La aplicación no requiere una dirección de correo de prueba.
 
