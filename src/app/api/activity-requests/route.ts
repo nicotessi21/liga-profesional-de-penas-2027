@@ -64,8 +64,8 @@ export async function GET() {
     if (error) throw error;
     const ids = [...new Set((rows ?? []).map(row => row.created_by))];
     const [{ data: profiles }, { data: teams }] = await Promise.all([
-      ids.length ? access.admin!.from("profiles").select("id,first_name,last_name").in("id", ids) : Promise.resolve({ data: [] as any[] }),
-      ids.length ? access.admin!.from("teams").select("owner_id,name").in("owner_id", ids) : Promise.resolve({ data: [] as any[] }),
+      ids.length ? access.admin!.from("profiles").select("id,first_name,last_name").in("id", ids) : Promise.resolve({ data: [] as { id: string; first_name: string | null; last_name: string | null }[] }),
+      ids.length ? access.admin!.from("teams").select("owner_id,name").in("owner_id", ids) : Promise.resolve({ data: [] as { owner_id: string; name: string }[] }),
     ]);
     const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile]));
     const teamMap = new Map((teams ?? []).map(team => [team.owner_id, team.name]));
