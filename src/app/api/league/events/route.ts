@@ -12,7 +12,7 @@ export async function GET() {
     const supabase = createAdminClient();
     const { data: events, error } = await supabase
       .from("events")
-      .select("id,event_number,name,event_date,event_time,location,host,menu,description,status")
+      .select("id,event_number,event_type,name,event_date,event_time,location,host,menu,description,status")
       .gte("event_date", today)
       .neq("status", "cancelled")
       .order("event_date", { ascending: true })

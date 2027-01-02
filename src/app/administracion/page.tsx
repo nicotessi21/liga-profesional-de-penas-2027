@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import ScoringManager from "./ScoringManager";
 import FootballMatchesManager from "./FootballMatchesManager";
+import ActivityRequestsManager from "./ActivityRequestsManager";
 import { promotionBanter, relegationBanter } from "@/lib/football-banter";
 import { ArrowLeft, CalendarDays, ShieldCheck, Users, UserRound, RefreshCw, Shield, AlertCircle, UserPlus, UserMinus } from "lucide-react";
 
@@ -251,6 +252,7 @@ export default function AdministrationPage() {
           <div className="score-list-heading"><div><span>IDEAS DE LOS PARTICIPANTES</span><h3>SUGERENCIAS RECIBIDAS</h3></div><button className="admin-refresh" onClick={()=>void loadSuggestionSettings()}><RefreshCw size={14}/> ACTUALIZAR</button></div>
           {suggestions.length ? <div className="suggestion-admin-list">{suggestions.map(item=><article key={item.id}><span><b>{item.category==="champion_prize"?"PREMIO DEL CAMPEÓN":"CASTIGO POR DESCENSO"}</b><small>{[item.first_name,item.last_name].filter(Boolean).join(" ")||"Participante"} · {item.team_name||"Sin peña"} · {new Date(item.created_at).toLocaleDateString("es-AR")}</small><p>{item.message}</p></span></article>)}</div> : <div className="admin-empty">TODAVÍA NO HAY PROPUESTAS RECIBIDAS.</div>}
         </section> : null}
+        {isSuperAdmin ? <ActivityRequestsManager /> : null}
         <ScoringManager />
         <FootballMatchesManager />
       </div>

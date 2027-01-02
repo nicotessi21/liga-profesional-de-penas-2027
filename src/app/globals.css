@@ -413,3 +413,44 @@
 .event-calendar-actions a{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(20,33,61,.16);border-radius:8px;color:#14213d;text-decoration:none;font-size:11px;font-weight:700;background:#fff}
 .event-calendar-actions a:hover{border-color:#d9ad48;background:#fbf8f0}
 .event-calendar-actions img{width:22px;height:22px;object-fit:contain}
+
+
+/* LPDP community activity proposals */
+.activity-request-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+.activity-request-button{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid rgba(224,170,88,.35);background:linear-gradient(135deg,#182b36,#101b23);color:#f7f2e8;padding:17px 20px;cursor:pointer;min-height:78px;transition:transform .18s,border-color .18s}
+.activity-request-button:hover{transform:translateY(-2px);border-color:#d9a85b}
+.activity-request-button.football{background:linear-gradient(135deg,#27333a,#111a20)}
+.activity-request-button span{display:flex;flex-direction:column;gap:4px}
+.activity-request-button b{font-size:13px;letter-spacing:.09em}
+.activity-request-button small{font-size:11px;color:#c1c5c3}
+.activity-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(3,8,12,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.activity-modal{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:#f4f0e7;color:#17232b;padding:30px;border:1px solid #d3b27a;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.activity-modal-close{position:absolute;right:15px;top:15px;border:0;background:transparent;color:#17232b;cursor:pointer}
+.activity-modal-kicker{font-size:10px;letter-spacing:.12em;color:#8c6630;font-weight:800}
+.activity-modal h2{font-family:inherit;font-size:27px;line-height:1.1;margin:10px 0}
+.activity-modal>p{font-size:13px;color:#58636a;margin:0 0 18px}
+.activity-modal-form{display:grid;gap:12px}
+.activity-modal-form label{display:grid;gap:6px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.activity-modal-form input,.activity-modal-form textarea{width:100%;box-sizing:border-box;border:1px solid #c8c4b9;background:#fff;padding:11px;color:#17232b;font:inherit;font-size:14px;border-radius:0}
+.activity-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.activity-modal-submit{display:flex;align-items:center;justify-content:center;gap:9px;background:#b47b35;color:#fff;border:0;padding:13px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.activity-modal-submit:disabled{opacity:.6;cursor:wait}
+.activity-modal-message{margin:0;padding:10px;background:#e5eadf;color:#2e5739;font-size:12px}
+.public-event-kind{display:inline-block!important;width:max-content;padding:3px 7px;background:#e9e1d2;color:#735326!important;font-weight:800;letter-spacing:.07em;font-size:9px!important}
+.activity-approval-toolbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}
+.activity-approval-toolbar>b{font-size:11px;letter-spacing:.1em;color:#bd8b4d}
+.activity-approval-list{display:grid;gap:12px}
+.activity-approval-card{padding:17px;border:1px solid rgba(189,139,77,.25);background:rgba(20,31,38,.55)}
+.activity-approval-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.activity-approval-card-head>span{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.1em;color:#d7b274;font-weight:800}
+.activity-request-status{font-size:9px;letter-spacing:.08em;padding:5px 7px;background:#4a4336;color:#f1d6a2}
+.activity-request-status.approved{background:#244a35;color:#c6f0d3}
+.activity-request-status.rejected{background:#542b2b;color:#f4c5c5}
+.activity-approval-card h3{font-size:18px;margin:10px 0}
+.activity-approval-card p{font-size:12px;color:#c3c9c9;margin:7px 0}
+.activity-approval-meta{display:flex;align-items:center;gap:6px}
+.activity-approval-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.activity-approval-actions button{display:flex;align-items:center;gap:6px;border:0;background:#b47b35;color:#fff;padding:10px 12px;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.activity-approval-actions button.reject{background:#573333}
+.activity-approval-actions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:640px){.activity-request-actions{grid-template-columns:1fr;gap:9px;margin:14px 0 24px}.activity-request-button{min-height:68px;padding:14px 16px}.activity-modal{padding:24px 18px}.activity-modal-grid{grid-template-columns:1fr}.activity-approval-actions{display:grid;grid-template-columns:1fr}.activity-approval-actions button{justify-content:center}}

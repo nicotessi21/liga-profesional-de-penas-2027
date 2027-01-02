@@ -26,7 +26,7 @@ export async function GET() {
     if (access.response) return access.response;
     const admin = access.admin!;
     const [{ data: events, error: eventsError }, { data: teams, error: teamsError }, { data: attendance, error: attendanceError }] = await Promise.all([
-      admin.from("events").select("id,event_number,name,event_date,event_time,location,host,menu,description,status,created_at").order("event_date", { ascending: false }),
+      admin.from("events").select("id,event_number,event_type,name,event_date,event_time,location,host,menu,description,status,created_at").eq("event_type", "gathering").order("event_date", { ascending: false }),
       admin.from("teams").select("id,name,nickname,division").eq("status", "active").order("name"),
       admin.from("attendance").select("id,event_id,team_id,status,cooked,points,notes,recorded_at"),
     ]);
